@@ -72,6 +72,8 @@ According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=a
 We will distinguish standards depending on the development phase. As a reminder, we describe below the 3 phases an AI project goes through with Go/NoGo gate:  
 ![][image2]
 
+
+
 |  | Purpose | Desired outcome |
 | :---- | :---- | :---- |
 | Experiment | \- estimate value vs feasibility  \- fail fast with lean team | \- model performance assessed on a validated data sample \- run in a sandbox, not integrated to production systems \- access to demo/beta tester \- documentation of setup, used data assets and code to reproduce the experiment |
