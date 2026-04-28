@@ -1,3 +1,14 @@
+---
+title: DIT-GUXXX - Data & AI Engineering Standards
+description: Data & AI Engineering Standards
+author: D&IT
+date: 2026-02-01
+tags: [DIT, AI, Data, Engineering, Standards]
+level: 1
+audience: [DIT]
+doc-type: internal
+---
+
 **Date:** February 2026
 
 **Department:** Digital & IT
@@ -11,7 +22,7 @@ This document is • INTERNAL
 | Rev 1    | Jan 29, 2026 | [Long DO CAO-SC](mailto:long.docao-sc@airliquide.com), [Solene ESTIVAL](mailto:solene.estival@airliquide.com), [Gaylord MAZELIER](mailto:gaylord.mazelier@airliquide.com) | Initial Version |
 | Rev2     | Apr, 2026    |                                                                                                                                                                           |                 |
 
-DIT-GUXXX - Data & AI Engineering Standards
+# DIT-GUXXX - Data & AI Engineering Standards
 
 ---
 
@@ -29,7 +40,7 @@ DIT-GUXXX - Data & AI Engineering Standards
 
 ---
 
-# Perimeter
+## Perimeter
 
 With the acceleration of our digital transformation, establishing robust **Data & AI engineering standards** is essential to ensure long-term maintainability and foster reuse across the Group. To achieve this, we are defining standards (e.g. coding guidelines, development principles) for data and AI projects[^1]. These principles are mandatory for all developments on our platforms, including but not limited to projects run on the Unified Data Platform (UDP) and Generative AI (genAI) Platform.
 
@@ -40,7 +51,7 @@ This document can be typically used for:
 - Sharing our best practices as part of the onboarding of a new team member
 - Converging our technical stack to our platforms standards
 
-# Platform capabilities
+## Platform capabilities
 
 According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD), we attach to each standard the relevant platform capability enabled to ensure modularity and reusability. A capability is a building block of the technical solution. They are categorized as follow:
 
@@ -49,14 +60,14 @@ According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=a
 *Figure 2: capabilities of the Data & AI Platform*
 
 - **Environment:** capabilities identical to what can be found in classic software engineering.
-- **Data Platform:** capabilities related to data engineering ensuring data are captured, refined and served reliably.
+- **Data Platform:** capabilities related to data engineering ensuring data are captured, refined, and served reliably.
 - **Predictive Machine Learning (ML):** capabilities strongly relying on the data platform stack especially for accessing the data. We decouple experimentation from product creation (e.g. AI Labs/ML XP vs CI/CD), which provide reusable modules to ensure the best level of security and to reduce the time to market.
 - **genAI:** capabilities split between workplace empowered tools (e.g. self-service agents such as Gemini chatbot or notebookLM) and self-managed genAI products (e.g. Buying or ALign chatbots).
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best practices encountered in software and data such as Software Development LifeCycle (SDLC) and Continuous Integration Continuous Deployment (CI/CD) are extended to traditional and generative AI applications. Note that fast-moving and innovating partners are allowed to be integrated in our technical foundations.
 
 <img height="600" src="./imgs/media/image2.png" alt="overview"/>
 
-# Project lifecycle
+## Project lifecycle
 
 We will distinguish standards depending on the development phase. As a reminder, we describe below the 3 phases an AI project goes through with Go/NoGo gate:
 
@@ -82,13 +93,13 @@ We will distinguish standards depending on the development phase. As a reminder,
   - Distinct dev vs prod environments deployed with DevOps best practices
 
 **Scale**
-- **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy and maintenance
+- **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy, and maintenance
 - **Desired outcome:**
   - High availability
   - Disaster recovery
   - Full DevOps/MLOps automation
 
-# Standards
+## Standards
 
 The standards outlined below are an application of core principles found in the [bluebook principles](https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo?filters=%5B%7B%22column%22:%22V3kjvlGsiyk0q1L48w%22,%22value%22:%5B%22V3kj6hx5Wz72UAlBSa%22%5D,%22operator%22:%22IN%22%7D%5D&searchInAttachments=true), and in particular in [DIT-GT06](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_UdqAx8N08JrrUIg6dO/ViewId_UdqAyjs4l1DPrYWBIA/DocumentId_UyGd7cE6xNaDerZoy2/VersionId_HEAD) and the [AI charter](https://drive.google.com/file/d/1chi3R5aphGFIuQ2GDCT_3eVlIf4FU3s3/view). We remind below those which will most influence the present standards:
 
@@ -100,15 +111,15 @@ The standards outlined below are an application of core principles found in the 
 
 Standards are organized into themes > topics (e.g. Model Engineering > Programming Language). We provide them for each topic at each phase. They must be understood as minimal requirements. For ease of reference, we associate to each principle = (topic × phase) a unique identifier **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:** experiment, **B:** MVP or **C:** scale phase. The subsequent phase inherits and overrides (whenever applicable) the specifications of the previous stage. To each topic we attach the enabled capability listed in Section [Platform Capabilities](#platform-capabilities).
 
-![](./ai_app_patterns_map_1.drawio.png)
+![](./schemas/ai_app_patterns_map_1.drawio.png)
 
 Air Liquide data practitioners who need to work with Air Liquide data must do so using Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
 ---
 
-## AI & Model Engineering
+### AI & Model Engineering
 
-### 01 · Programming Language
+#### Programming Language
 *Capabilities: code/package repository*
 
 **`AI-GUI-01A`** — Experiment
@@ -124,7 +135,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 02 · Model Versioning
+#### Model Versioning
 *Capabilities: model versioning, model repository*
 
 **`AI-GUI-02A`** — Experiment
@@ -134,7 +145,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 **`AI-GUI-02B`** — MVP
 
-- **Semantic versioning:** Production models used for inference must follow semantic versioning and be stored in an artifact registry (e.g. Sonatype Nexus Repository, AWS Artifact Repository or GCP Artifact Registry).
+- **Semantic versioning:** Production models used for inference must follow semantic versioning and be stored in an artifact registry (e.g. Sonatype Nexus Repository, AWS Artifact Repository, or GCP Artifact Registry).
 
 **`AI-GUI-02C`** — Scale
 
@@ -144,7 +155,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 03 · Orchestration Framework[^3]
+#### Orchestration Framework[^3]
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
 **`AI-GUI-03A`** — Experiment
@@ -165,7 +176,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 04 · Model Origin
+#### Model Origin
 *Capabilities: LLM model garden, genAI XP, responsible AI*
 
 **`AI-GUI-04A`** — Experiment
@@ -175,7 +186,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 05 · Prompt Engineering
+#### Prompt Engineering
 *Capabilities: LLM, model versioning*
 
 **`AI-GUI-05A`** — Experiment
@@ -193,7 +204,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 06 · Training & Finetuning
+#### Training & Finetuning
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
 **`AI-GUI-06A`** — Experiment
@@ -216,7 +227,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 07 · Agents
+#### Agents
 *Capabilities: agent management*
 
 **`AI-GUI-07A`** — Experiment
@@ -238,7 +249,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 08 · Evaluation
+#### Evaluation
 *Capabilities: model monitoring*
 
 **`AI-GUI-08A`** — Experiment
@@ -257,9 +268,9 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-## Data Engineering
+### Data Engineering
 
-### 09 · Data Sources
+#### Data Sources
 *Capabilities: data platform*
 
 **`AI-GUI-09A`** — Experiment
@@ -283,7 +294,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 10 · Processing
+#### Processing
 *Capabilities: data platform*
 
 **`AI-GUI-10A`** — Experiment
@@ -305,9 +316,9 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-## Development Practices
+### Development Practices
 
-### 11 · Code Versioning
+#### Code Versioning
 *Capabilities: code/package repository, CI/CD*
 
 **`AI-GUI-11A`** — Experiment
@@ -326,7 +337,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 12 · Interactive Development Environment (IDE)
+#### Interactive Development Environment (IDE)
 *Capabilities: code/package repository*
 
 **`AI-GUI-12A`** — Experiment
@@ -340,7 +351,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 13 · Virtual Environment & Dependencies
+#### Virtual Environment & Dependencies
 *Capabilities: code/package repository, CI/CD*
 
 **`AI-GUI-13A`** — Experiment
@@ -363,7 +374,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 14 · Code Quality
+#### Code Quality
 *Capabilities: code/package repository*
 
 **`AI-GUI-14A`** — Experiment
@@ -385,9 +396,9 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-## Infrastructure & Operations
+### Infrastructure & Operations
 
-### 15 · Cloud Provider
+#### Cloud Provider
 *Capabilities: data platform, Environment*
 
 **`AI-GUI-15A`** — Experiment
@@ -409,7 +420,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 16 · FinOps
+#### FinOps
 *Capabilities: Environment*
 
 **`AI-GUI-16A`** — Experiment
@@ -428,7 +439,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 17 · Logging
+#### Logging
 *Capabilities: Environment*
 
 **`AI-GUI-17A`** — Experiment
@@ -446,7 +457,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 18 · Monitoring
+#### Monitoring
 *Capabilities: Environment*
 
 **`AI-GUI-18C`** — Scale
@@ -458,7 +469,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 19 · Environments
+#### Environments
 *Capabilities: A/B testing, CI/CD*
 
 **`AI-GUI-19B`** — MVP
@@ -473,7 +484,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 20 · Infrastructure as Code (IaC)
+#### Infrastructure as Code (IaC)
 *Capabilities: Environment*
 
 **`AI-GUI-20A`** — Experiment
@@ -487,9 +498,9 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-## Security
+### Security
 
-### 21 · Secrets Management
+#### Secrets Management
 *Capabilities: Environment*
 
 **`AI-GUI-21A`** — Experiment
@@ -508,7 +519,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 22 · Access Control
+#### Access Control
 *Capabilities: Environment*
 
 **`AI-GUI-22A`** — Experiment
@@ -531,7 +542,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 23 · Encryption — Data at Rest
+#### Encryption — Data at Rest
 *Capabilities: Environment*
 
 **`AI-GUI-23A`** — Experiment
@@ -549,7 +560,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 24 · Encryption — Data in Transit
+#### Encryption — Data in Transit
 *Capabilities: Environment*
 
 **`AI-GUI-24A`** — Experiment
@@ -567,14 +578,14 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 25 · Encryption — Data in Use
+#### Encryption — Data in Use
 *Capabilities: Environment*
 
 *(Standards to be defined — no requirements at any phase yet.)*
 
 ---
 
-### 26 · Adversarial Defense
+#### Adversarial Defense
 *Capabilities: guardrails*
 
 **`AI-GUI-26B`** — MVP
@@ -588,18 +599,18 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-## User Experience & Documentation
+### User Experience & Documentation
 
-### 27 · General Design System
+#### General Design System
 *Capabilities: exposition*
 
 **`AI-GUI-27B`** — MVP
 
-- **Standardized Design Language:** UI components must utilize the [[Group's approved design system]{.underline}](https://sites.google.com/airliquide.com/design-system/) to ensure a familiar, accessible, and inclusive experience.
+- **Standardized Design Language:** UI components must utilize the [Group's approved design system](https://sites.google.com/airliquide.com/design-system/) to ensure a familiar, accessible, and inclusive experience.
 
 ---
 
-### 28 · Data Insights & Visualization
+#### Data Insights & Visualization
 *Capabilities: exposition, data platform*
 
 **`AI-GUI-28A`** — Experiment
@@ -618,7 +629,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 29 · Chatbot Interfaces
+#### Chatbot Interfaces
 *Capabilities: exposition*
 
 **`AI-GUI-29A`** — Experiment
@@ -637,7 +648,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-### 30 · Project Documentation
+#### Project Documentation
 
 **`AI-GUI-30A`** — Experiment
 
@@ -661,7 +672,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
-# References
+## References
 
 - GIO tech guides: [[https://tech-guides.apps.airliquide.com/]{.underline}](https://tech-guides.apps.airliquide.com/)
 - Bluebook principles: [[https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo]{.underline}](https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo?filters=%5B%5D&searchInAttachments=true)
