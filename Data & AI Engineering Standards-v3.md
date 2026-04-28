@@ -2,13 +2,14 @@
 
 **Department:** Digital & IT
 
-[This document is]{.mark} **•** INTERNAL
+This document is • INTERNAL
 
 > This document is the property of Air Liquide Group. It is strictly confidential.
 
-| Revision | Issue Date | Prepared By | Changes |
-|----------|------------|-------------|---------|
-| [Rev 1]{.mark} | [Jan 29, 2026]{.mark} | [[Long DO CAO-SC](mailto:long.docao-sc@airliquide.com) [Solene ESTIVAL](mailto:solene.estival@airliquide.com) [Gaylord MAZELIER](mailto:gaylord.mazelier@airliquide.com)]{.underline} | [Initial Version]{.mark} |
+| Revision | Issue Date   | Prepared By                                                                                                                                                               | Changes |
+|----------|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| Rev 1    | Jan 29, 2026 | [Long DO CAO-SC](mailto:long.docao-sc@airliquide.com), [Solene ESTIVAL](mailto:solene.estival@airliquide.com), [Gaylord MAZELIER](mailto:gaylord.mazelier@airliquide.com) | Initial Version |
+| Rev2     | Apr, 2026    |                                                                                                                                                                           |                 |
 
 DIT-GUXXX - Data & AI Engineering Standards
 
@@ -35,13 +36,13 @@ With the acceleration of our digital transformation, establishing robust **Data 
 This document can be typically used for:
 
 - Listing technical tasks to accomplish, and thus estimating cost of development
-- Checking a project has fulfilled all the technical requirements in [[preparation of a Technical and Architecture Design Authority (TADA)]{.underline}](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_UdqAx8N08JrrUIg6dO/ViewId_UdqAyjs4l1DPrYWBIA/DocumentId_VFSNKA11UjWHFGO1vn/VersionId_HEAD)
+- Checking a project has fulfilled all the technical requirements in [preparation of a Technical and Architecture Design Authority (TADA)](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_UdqAx8N08JrrUIg6dO/ViewId_UdqAyjs4l1DPrYWBIA/DocumentId_VFSNKA11UjWHFGO1vn/VersionId_HEAD)
 - Sharing our best practices as part of the onboarding of a new team member
 - Converging our technical stack to our platforms standards
 
 # Platform capabilities
 
-According to principle [[DIT-GP03-2]{.underline}](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD), we attach to each standard the relevant platform capability enabled to ensure modularity and reusability. A capability is a building block of the technical solution. They are categorized as follow:
+According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD), we attach to each standard the relevant platform capability enabled to ensure modularity and reusability. A capability is a building block of the technical solution. They are categorized as follow:
 
 ![](./imgs/media/image1.png){width="6.109075896762905in" height="4.421042213473316in"}
 
@@ -53,7 +54,7 @@ According to principle [[DIT-GP03-2]{.underline}](https://aodocs.altirnao.com/?a
 - **genAI:** capabilities split between workplace empowered tools (e.g. self-service agents such as Gemini chatbot or notebookLM) and self-managed genAI products (e.g. Buying or ALign chatbots).
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best practices encountered in software and data such as Software Development LifeCycle (SDLC) and Continuous Integration Continuous Deployment (CI/CD) are extended to traditional and generative AI applications. Note that fast-moving and innovating partners are allowed to be integrated in our technical foundations.
 
-![](./imgs/media/image2.png){width="7.120833333333334in" height="4.41875in"}
+<img height="973" src="./imgs/media/image2.png" alt="overview"/>
 
 # Project lifecycle
 
