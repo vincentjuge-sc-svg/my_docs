@@ -44,7 +44,7 @@ This document can be typically used for:
 
 According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD), we attach to each standard the relevant platform capability enabled to ensure modularity and reusability. A capability is a building block of the technical solution. They are categorized as follow:
 
-![](./imgs/media/image1.png){width="6.109075896762905in" height="4.421042213473316in"}
+<img height="500" src="./imgs/media/image1.png" alt="overview"/>
 
 *Figure 2: capabilities of the Data & AI Platform*
 
@@ -54,13 +54,13 @@ According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=a
 - **genAI:** capabilities split between workplace empowered tools (e.g. self-service agents such as Gemini chatbot or notebookLM) and self-managed genAI products (e.g. Buying or ALign chatbots).
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best practices encountered in software and data such as Software Development LifeCycle (SDLC) and Continuous Integration Continuous Deployment (CI/CD) are extended to traditional and generative AI applications. Note that fast-moving and innovating partners are allowed to be integrated in our technical foundations.
 
-<img height="973" src="./imgs/media/image2.png" alt="overview"/>
+<img height="600" src="./imgs/media/image2.png" alt="overview"/>
 
 # Project lifecycle
 
 We will distinguish standards depending on the development phase. As a reminder, we describe below the 3 phases an AI project goes through with Go/NoGo gate:
 
-![](./imgs/media/image3.png){width="7.12in" height="3.375in"}
+<img src="./imgs/media/image3.png" alt="overview" height="400">
 
 **Experiment**
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
@@ -100,7 +100,7 @@ The standards outlined below are an application of core principles found in the 
 
 Standards are organized into themes > topics (e.g. Model Engineering > Programming Language). We provide them for each topic at each phase. They must be understood as minimal requirements. For ease of reference, we associate to each principle = (topic × phase) a unique identifier **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:** experiment, **B:** MVP or **C:** scale phase. The subsequent phase inherits and overrides (whenever applicable) the specifications of the previous stage. To each topic we attach the enabled capability listed in Section [Platform Capabilities](#platform-capabilities).
 
-![](./imgs/media/image4.png){width="7.120833333333334in" height="6.308333333333334in"}
+![](./ai_app_patterns_map_1.drawio.png)
 
 Air Liquide data practitioners who need to work with Air Liquide data must do so using Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
