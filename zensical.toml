@@ -8,6 +8,10 @@
 
 [project]
 
+repo_url = "https://git.apps.airliquide.com/vincent.juge-sc/my_docs"
+repo_name = "vincent.juge-sc/my_docs"
+
+
 # The site_name is shown in the page header and the browser window title
 #
 # Read more: https://zensical.org/docs/setup/basics/#site_name
