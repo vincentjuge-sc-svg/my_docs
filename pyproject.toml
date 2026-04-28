@@ -1,0 +1,14 @@
+[project]
+name = "airliquide"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "zensical>=0.0.37",
+]
+
+[dependency-groups]
+dev = [
+    "zensical>=0.0.37",
+]
