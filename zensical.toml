@@ -10,7 +10,7 @@
 
 repo_url = "https://git.apps.airliquide.com/vincent.juge-sc/my_docs"
 repo_name = "vincent.juge-sc/my_docs"
-
+edit_uri = "-/edit/main/docs/"
 
 # The site_name is shown in the page header and the browser window title
 #

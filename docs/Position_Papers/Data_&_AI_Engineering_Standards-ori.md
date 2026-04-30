@@ -8,6 +8,8 @@ level: 1
 audience: [DIT]
 doc-type: internal
 ---
+<<<<<<<< HEAD:docs/Position_Papers/Data_&_AI_Engineering_Standards-ori.md
+========
 
 **Date:** February 2026
 
@@ -21,6 +23,7 @@ This document is • INTERNAL
 |----------|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | Rev 1    | Jan 29, 2026 | [Long DO CAO-SC](mailto:long.docao-sc@airliquide.com), [Solene ESTIVAL](mailto:solene.estival@airliquide.com), [Gaylord MAZELIER](mailto:gaylord.mazelier@airliquide.com) | Initial Version |
 | Rev2     | Apr, 2026    |                                                                                                                                                                           |                 |
+>>>>>>>> origin/main:docs/Position_Papers/Data & AI Engineering Standards-v3.md
 
 # DIT-GUXXX - Data & AI Engineering Standards
 
