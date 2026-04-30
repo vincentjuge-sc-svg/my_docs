@@ -29,7 +29,7 @@ This document can be typically used for:
 
 According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD), we attach to each standard the relevant platform capability enabled to ensure modularity and reusability. A capability is a building block of the technical solution. They are categorized as follow:
 
-<img height="500" src="./imgs/media/image1.png" alt="overview"/>
+<img height="500" src="images/media/image1.png" alt="overview"/>
 
 *Figure 2: capabilities of the Data & AI Platform*
 
