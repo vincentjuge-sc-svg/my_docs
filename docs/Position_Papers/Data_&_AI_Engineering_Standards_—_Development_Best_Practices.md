@@ -2,57 +2,18 @@
 title: DIT-GUXXX - Data & AI Engineering Standards — Development Best Practices
 description: Development Best Practices Standards for Data & AI projects
 author: D&IT
-<<<<<<<< HEAD:docs/Position_Papers/Data_&_AI_Engineering_Standards_—_Development_Best_Practices.md
 date: 2026-04
-========
-date: 2026-02-01
->>>>>>>> origin/main:docs/Position_Papers/Data & AI Engineering Standards — Development Best Practices-v1.md
 tags: [DIT, Engineering, Development, Infrastructure, Security, Standards]
 level: 1
 audience: [DIT]
 doc-type: internal
 ---
-<<<<<<<< HEAD:docs/Position_Papers/Data_&_AI_Engineering_Standards_—_Development_Best_Practices.md
 
-========
-
-**Date:** February 2026
-
-**Department:** Digital & IT
-
-This document is • INTERNAL
-
-> This document is the property of Air Liquide Group. It is strictly confidential.
-
-| Revision | Issue Date   | Prepared By                                                                                                                                                               | Changes |
-|----------|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
-| Rev 1    | Jan 29, 2026 | [Long DO CAO-SC](mailto:long.docao-sc@airliquide.com), [Solene ESTIVAL](mailto:solene.estival@airliquide.com), [Gaylord MAZELIER](mailto:gaylord.mazelier@airliquide.com) | Initial Version |
-| Rev2     | Apr, 2026    |                                                                                                                                                                           |                 |
-
->>>>>>>> origin/main:docs/Position_Papers/Data & AI Engineering Standards — Development Best Practices-v1.md
-# DIT-GUXXX - Data & AI Engineering Standards — Development Best Practices
-
----
-
-<<<<<<<< HEAD:docs/Position_Papers/Data_&_AI_Engineering_Standards_—_Development_Best_Practices.md
-## Perimeter
-
-========
-- [Perimeter](#perimeter)
-- [Platform capabilities](#platform-capabilities)
-- [Project lifecycle](#project-lifecycle)
-- [Standards](#standards)
-  - [Development Practices](#development-practices)
-  - [Infrastructure & Operations](#infrastructure--operations)
-  - [Security](#security)
-  - [User Experience & Documentation](#user-experience--documentation)
-- [References](#references)
 
 ---
 
 ## Perimeter
 
->>>>>>>> origin/main:docs/Position_Papers/Data & AI Engineering Standards — Development Best Practices-v1.md
 With the acceleration of our digital transformation, establishing robust **development best practices** is essential to ensure long-term maintainability and foster reuse across the Group. This document covers standards applicable to all data and AI projects[^1] regarding software engineering, infrastructure, security, and user experience. These principles are mandatory for all developments on our platforms, including but not limited to projects run on the Unified Data Platform (UDP) and Generative AI (genAI) Platform.
 
 This document can be typically used for:
@@ -62,11 +23,7 @@ This document can be typically used for:
 - Sharing our best practices as part of the onboarding of a new team member
 - Converging our technical stack to our platforms standards
 
-<<<<<<<< HEAD:docs/Position_Papers/Data_&_AI_Engineering_Standards_—_Development_Best_Practices.md
 > For AI and model engineering specific requirements (model versioning, prompt engineering, agents, data pipelines), refer to the companion document: [**Data & AI Engineering Standards — AI & Model Engineering**](./Data_&_AI_Engineering_Standards_—_AI_&_Model_Engineering.md)
-========
-> For AI and model engineering specific requirements (model versioning, prompt engineering, agents, data pipelines), refer to the companion document: **Data & AI Engineering Standards — AI & Model Engineering**.
->>>>>>>> origin/main:docs/Position_Papers/Data & AI Engineering Standards — Development Best Practices-v1.md
 
 ## Platform capabilities
 
@@ -80,13 +37,10 @@ According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=a
 - **Data Platform:** capabilities related to data engineering ensuring data are captured, refined, and served reliably.
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best practices encountered in software and data such as Software Development LifeCycle (SDLC) and Continuous Integration Continuous Deployment (CI/CD) are extended to traditional and generative AI applications. Note that fast-moving and innovating partners are allowed to be integrated in our technical foundations.
 
-<img height="600" src="./imgs/media/image2.png" alt="overview"/>
 
 ## Project lifecycle
 
 We will distinguish standards depending on the development phase. As a reminder, we describe below the 3 phases an AI project goes through with Go/NoGo gate:
-
-<img src="./imgs/media/image3.png" alt="overview" height="400">
 
 **Experiment**
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
