@@ -70,6 +70,11 @@ the 3 phases an AI project goes through with Go/NoGo gate:
 
 <img src="./images/image3.png" alt="overview" height="400">
 
+We provide them for each topic at each phase. They must be understood as minimal requirements. For
+ease of reference, we associate to each principle = (topic × phase) a unique identifier
+**AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:**
+experiment, **B:** MVP or **C:** scale phase.
+
 **Experiment**
 
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
@@ -116,11 +121,6 @@ remind below those which will most influence the present standards:
 - Deploying sustainable AI systems
 
 Standards are organized into themes > topics (e.g. Model Engineering > Programming Language).
-
-We provide them for each topic at each phase. They must be understood as minimal requirements. For
-ease of reference, we associate to each principle = (topic × phase) a unique identifier
-**AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:**
-experiment, **B:** MVP or **C:** scale phase.
 
 The subsequent phase inherits and overrides (whenever applicable) the specifications of the previous
 stage. To each topic we attach the enabled capability listed in Section
@@ -323,7 +323,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Training & Finetuning
+#### Training & Fine-Tuning
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
@@ -575,85 +575,6 @@ ______________________________________________________________________
 - **Long-term audit trail:** All model inputs, outputs, and decisions must be retained in immutable
   storage for the duration required by compliance obligations, with the model version, user identity
   (pseudonymized), and timestamp recorded for each entry.
-
-______________________________________________________________________
-
-### Data Engineering
-
-#### Data Sources
-
-*Capabilities: data platform*
-
-**`AI-GUI-09A`** — Experiment
-
-- **Centralized Storage:** All datasets must be stored in secure, backed-up, and shared environments
-  (e.g., Cloud Buckets or Group-approved shared drives) to ensure availability and prevent data
-  loss.
-- **Source Lineage:** The origin of all data sources must be clearly documented and traceable to
-  ensure the integrity of the training set.
-- **Compliance:** Preliminary checks must be performed by the data owner (accountable for security)
-  to ensure data sources respect intellectual property rights, GDPR, and
-  [[confidentiality levels]{.underline}](https://docs.google.com/document/d/1Ex6WDC3Sc4AsExlFOzqW1au5asMYhNVgGJtiuKwXIi4/edit?tab=t.0)
-  for sensitive information.
-
-**`AI-GUI-09B`** — MVP
-
-- **Automated Integration:** Data sources must be integrated into automated and orchestrated
-  pipelines to ensure reliability and resilience.
-- **Standardized Nomenclature:** Processed data must follow defined Group nomenclature and
-  [[Unified Data Platform (UDP)]{.underline}](https://docs.google.com/presentation/d/1s3ohmWhWV0emAO_3zQOm7004oDvlNyzrLBPr2NJqv4A/edit?slide=id.g2b4a7758726_0_2091#slide=id.g2b4a7758726_0_2091)
-  architecture.
-- **Quality Dimensions:** Automated unit tests must validate critical data quality dimensions (e.g.
-  unicity, completeness) before data enters the model.
-
-**`AI-GUI-09C`** — Scale
-
-- **Proactive Surveillance:** Data quality must be continuously monitored in production to identify
-  potential issues or inadequacy that could lead to model bias.
-- **Automated Alerting:** Real-time alerts must be configured to trigger upon detection of data
-  anomalies, enabling rapid handling of incidents.
-- **Single Source of Truth (SSOT):** You must follow
-  [[Group standards]{.underline}](https://sites.google.com/airliquide.com/udp/understand/the-al-data-platform)
-  to prevent data duplication and ensure the SSOT is identified, maintaining data integrity across
-  the organization.
-- **Data Lifecycle Optimization:** Implement automated lifecycle policies that transition aging data
-  to "Cold" storage classes or trigger permanent deletion based on retention policies. Define
-  specific TTL (Time-to-Live) settings to reduce redundant storage costs (e.g. in non-production
-  environments).
-
-______________________________________________________________________
-
-#### Processing
-
-*Capabilities: data platform*
-
-**`AI-GUI-10A`** — Experiment
-
-- **Standardized Tooling:** Processing engines must utilize Group-validated tools (e.g., dbt,
-  Airbyte, pyspark) to ensure compatibility with existing infrastructure and security protocols.
-- **Separation of Concerns:** Application configuration and sensitive secrets must be stored
-  separately from the source code (e.g., using environment variables or vault services) to protect
-  system integrity.
-
-**`AI-GUI-10B`** — MVP
-
-- **Automated Orchestration:** Processing tasks must be managed by an orchestration layer (e.g.,
-  Airflow) to handle dependencies, retries, and failure logging automatically.
-- **Incident Reporting Integration:** Orchestration must be linked to logging tools to ensure that
-  any processing failures are reported and analyzed immediately.
-- **Resource Budgeting:** Processing jobs should be monitored to avoid excessive compute costs.
-
-**`AI-GUI-10C`** — Scale
-
-- **Performance Engineering:** If relevant, data should be partitioned (e.g., Hive-style
-  `dt=YYYY-MM-DD/`), sharded, or indexed to guarantee fast retrieval and low-latency outputs.
-  Pipelines should prioritize delta/incremental loads over full refreshes. High-frequency access
-  patterns must utilize caching mechanisms to reduce redundant computation.
-- **Historical Traceability:** Data formats must support the history of modifications — utilizing
-  event-driven architectures, snapshots, Delta formats, or Slowly Changing Dimensions (SCD) — to
-  ensure auditability and recoverability.
-- **Automated Alerting:** Real-time alerts must be configured to trigger upon detection of abnormal
-  computational costs.
 
 ______________________________________________________________________
 
