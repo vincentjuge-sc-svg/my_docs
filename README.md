@@ -4,7 +4,8 @@ Documentation for my projects.
 
 ## Makefile
 
-A Makefile has been added to simplify running apps using the `uv` command. By default it runs the `zensical` app. Usage examples:
+A Makefile has been added to simplify running apps using the `uv` command. By default it runs the
+`zensical` app. Usage examples:
 
 - make run # runs the default app (APP defaults to zensical)
 - make run APP=foo # run the app named "foo"
@@ -24,4 +25,5 @@ note: to force linting of all md files, run: `uv run pre-commit run mdformat --a
 
 ## Contributing
 
-Contributions are welcome! Please read the [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to contribute to this project.
+Contributions are welcome! Please read the [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to
+contribute to this project.
