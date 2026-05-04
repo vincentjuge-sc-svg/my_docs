@@ -5,11 +5,13 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mdformat>=1.0.0",
     "zensical>=0.0.37",
 ]
 
 [dependency-groups]
 dev = [
+    "mdformat>=1.0.0",
+    "mdformat-frontmatter>=2.0.10",
+    "pre-commit>=4.6.0",
     "zensical>=0.0.37",
 ]

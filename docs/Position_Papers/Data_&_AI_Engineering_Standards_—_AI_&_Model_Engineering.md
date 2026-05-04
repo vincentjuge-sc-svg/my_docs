@@ -13,14 +13,14 @@ doc-type: internal
 
 # DIT-GUXXX - GenAI Engineering Standards
 
----
+______________________________________________________________________
 
 ## Perimeter
 
 With the acceleration of our digital transformation, establishing robust
 **AI & Model Engineering standards** is essential to ensure long-term maintainability and foster
 reuse across the Group. This document covers standards specific to Machine Learning (ML) and
-Generative AI (genAI) projects[^1]: model engineering, data pipelines, and AI-specific user
+Generative AI (genAI) projects\[^1\]: model engineering, data pipelines, and AI-specific user
 experience requirements. These principles are mandatory for all AI developments on our platforms,
 including but not limited to projects run on the Unified Data Platform (UDP) and Generative AI
 (genAI) Platform.
@@ -35,7 +35,7 @@ This document can be typically used for:
 
 > For general software development best practices (code versioning, infrastructure, security, UX),
 > refer to the companion document:
-> [**Data & AI Engineering Standards — Development Best Practices**](./Data_&_AI_Engineering_Standards_—_Development_Best_Practices.md).
+> [**Data & AI Engineering Standards — Development Best Practices**](./Data_&_AI_Engineering_Standards_%E2%80%94_Development_Best_Practices.md).
 
 ## Platform capabilities
 
@@ -72,6 +72,7 @@ below the 3 phases an AI project goes through with Go/NoGo gate:
 <img src="./images/image3.png" alt="overview" height="400">
 
 **Experiment**
+
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
 - **Desired outcome:**
   - Model performance assessed on a validated data sample
@@ -80,6 +81,7 @@ below the 3 phases an AI project goes through with Go/NoGo gate:
   - Documentation of setup, used data assets and code to reproduce the experiment
 
 **MVP**
+
 - **Purpose:** 1st release in production with distinct teams for build and maintenance
 - **Desired outcome:**
   - Commitment to reach a performance metric (e.g. accuracy)
@@ -91,6 +93,7 @@ below the 3 phases an AI project goes through with Go/NoGo gate:
   - Distinct dev vs prod environments deployed with DevOps best practices
 
 **Scale**
+
 - **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy,
   and maintenance
 - **Desired outcome:**
@@ -108,7 +111,7 @@ We remind below those which will most influence the present standards:
 
 - Assessing and controlling the potential risks associated with AI systems
 - Ensuring the reliability and resilience of AI systems
-- Safeguarding stakeholder\'s personal data
+- Safeguarding stakeholder's personal data
 - Facilitating the development of explainable and transparent AI systems
 - Deploying sustainable AI systems
 
@@ -117,7 +120,7 @@ Standards are organized into themes > topics (e.g. Model Engineering > Programmi
 We provide them for each topic at each phase. They must be understood as minimal requirements.
 For ease of reference, we associate to each principle = (topic × phase) a unique identifier
 **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the
-**A:** experiment, **B:** MVP or **C:** scale phase. 
+**A:** experiment, **B:** MVP or **C:** scale phase.
 
 The subsequent phase inherits and overrides
 (whenever applicable) the specifications of the previous stage. To each topic we attach the
@@ -127,23 +130,25 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ![GenAI Patterns Map](./schemas/ai_app_patterns_map_1.drawio.png)
 
-
 Air Liquide data practitioners who need to work with Air Liquide data must do so using
 Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
----
+______________________________________________________________________
 
 #### Agent and Orchestration Framework
+
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
 **`AI-GUI-03A`** — Experiment
 
 - **Standard framework:** Rely on an established orchestration framework suited to the use case type:
+
   - Classical ML pipelines: scikit-learn pipelines, Kedro, Metaflow
   - GenAI / agentic workflows: ADK (Agent Development Kit), LangGraph, LlamaIndex
   - The choice must be justified; avoid custom orchestration logic that reinvents existing primitives.
 
 - **Orchestration patterns:** Select the appropriate control-flow pattern for your use case and document the choice:
+
   - **Sequential chain:** linear step execution, suited for deterministic pipelines
   - **Conditional routing:** branch logic based on model output or metadata (e.g., router → specialized sub-agent)
   - **State machine:** explicit states and transitions, suited for multi-turn interactions with memory
@@ -152,6 +157,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   - **Multi-agent:** coordinated ensemble of specialized agents (see AI-GUI-07); use when the task requires distinct domain expertise, parallel workstreams, or horizontal scaling of reasoning. The coordination topology (supervisor, peer-to-peer handoff, blackboard) must be explicitly documented.
 
 - **Tool use policy:** The set of tools accessible to an agent must be explicitly defined at design time and never inherited implicitly from the framework defaults:
+
   - Each tool must be individually whitelisted for the agent; wildcard or unrestricted access is prohibited.
   - The tool set must be limited to the functional minimum required for the specific use case (principle of least privilege).
   - Each tool must expose a typed schema (OpenAPI or MCP-compatible); untyped or free-form tool signatures are prohibited (see AI-GUI-07A).
@@ -163,14 +169,17 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   At minimum: input length limits, output content filtering, and rate limiting per identity.
 
 - **Context window management:** Implement an explicit strategy to prevent context overflow:
+
   - Chat memory: windowed (last N turns), summarization-based, or token-trimming
   - For long documents: chunk-and-retrieve rather than loading full content in context
 
 - **Autonomy limits and human-in-the-loop (HITL):** The orchestration framework must enforce explicit autonomy limits independently of the agent's own confidence or reasoning:
+
   - **Critical operation gates:** operations classified as critical — including data deletion, significant financial transactions, or privilege escalation — must trigger a mandatory human authorization step hardcoded at the orchestration layer. The agent's internal confidence score is not a valid substitute for explicit human approval, regardless of its magnitude.
   - **HITL checkpoints:** the framework must support configurable pause-and-confirm checkpoints between orchestration steps, allowing operators to inject human review at any stage of a workflow without modifying agent logic. Checkpoints must be logged as first-class trace events.
 
 - **Session execution budgets:** Every agentic session must operate within enforced execution budgets defined at the framework level, not within the agent's own logic:
+
   - `max_iterations`: maximum number of reasoning/action cycles before the session is forcibly terminated.
   - `max_token_usage`: cumulative token budget (input + output) across all model calls within the session.
   - `max_cost`: estimated cost ceiling; the framework must terminate the session and emit a structured alert when this threshold is approached or reached.
@@ -181,6 +190,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 **`AI-GUI-03C`** — Scale
 
 - **Compatibility with observability:** Framework must be natively compatible with or instrumented for:
+
   - Experiment tracking tool
   - Observability / tracing tool (see AI-GUI-32)
   - Guardrails enforcement
@@ -190,19 +200,22 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   dead-letter queues for unrecoverable failures, and structured error propagation between steps.
 
 - **Budget enforcement at infrastructure level:** Execution budgets defined in AI-GUI-03B must be enforced at the infrastructure layer, not only in application code:
+
   - Budgets must be configurable per agent type, per workflow, and per user or tenant.
   - Budget exhaustion events must feed the observability layer (see AI-GUI-32C) and trigger automated alerts to the on-call team.
   - Historical budget consumption data must be retained to support capacity planning and cost optimization cycles.
 
 - **Decision traceability and audit:** At scale, the orchestration layer must guarantee end-to-end decision traceability across the full agent lifecycle:
+
   - Every agent action — tool invocation, sub-agent delegation, routing decision, HITL trigger, and session termination — must be recorded in an immutable, append-only trace store with a causal link to the initiating user request.
   - Traces must be queryable by session ID, user identity (pseudonymized), agent type, and time range to support incident investigation and compliance audit.
   - The trace schema must be versioned; any breaking change requires a migration plan to preserve retroactive queryability.
   - Trace retention duration must align with the applicable compliance framework (see AI-GUI-36C).
 
----
+______________________________________________________________________
 
 #### Model Origin
+
 *Capabilities: LLM model garden, genAI XP, responsible AI*
 
 **`AI-GUI-04A`** — Experiment
@@ -219,9 +232,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   All model calls must be routed through a unified access layer (e.g., Portkey, LiteLLM, or
   Vertex AI) to ensure consistent logging, rate limiting, and provider fallback.
 
----
+______________________________________________________________________
 
 #### Prompt Engineering
+
 *Capabilities: LLM, model versioning*
 
 **`AI-GUI-05A`** — Experiment
@@ -268,9 +282,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 - **Multimodal inputs:** When handling non-text inputs (images, audio, documents), implement
   format validation, size limits, and content moderation before passing to the model.
 
----
+______________________________________________________________________
 
 #### Training & Finetuning
+
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
 **`AI-GUI-06A`** — Experiment
@@ -313,9 +328,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   significance tracking), and canary rollout (gradual rollout with automated rollback on
   degradation).
 
----
+______________________________________________________________________
 
 #### Agents
+
 *Capabilities: agent management*
 
 **`AI-GUI-07A`** — Experiment
@@ -380,7 +396,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 - **Failure Integrity:** In the event of a tool or API failure, agents must be engineered to
   report the specific error, halt gracefully, and never silently produce a partial or
   hallucinated result as if it were complete.
-- **Escalation Thresholds:** If an agent\'s reasoning confidence falls below a set limit, or
+- **Escalation Thresholds:** If an agent's reasoning confidence falls below a set limit, or
   if a tool fails repeatedly, the system must pause and escalate to a human supervisor with a
   structured summary of the failed state.
 - **MCP server governance:** Every MCP server exposed by the platform must be registered in a
@@ -392,9 +408,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   documents, API responses) must be detected and neutralized at the harness boundary,
   not delegated to the LLM's own judgment.
 
----
+______________________________________________________________________
 
 #### Evaluation
+
 *Capabilities: model monitoring*
 
 **`AI-GUI-08A`** — Experiment
@@ -402,7 +419,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 - **Exploratory Data Analysis (EDA):** A comprehensive analysis of the data must be conducted
   and documented to evaluate content, identify potential bias, and assess critical quality
   dimensions.
-- **Testing:** Functional validation must be performed to ensure the model\'s logic remains
+- **Testing:** Functional validation must be performed to ensure the model's logic remains
   reliable and resilient before moving to User Acceptance Testing (UAT).
 - **Performance metric:** Performance indicators must be co-defined by the technical team and
   User Researchers. Priority must be given to "Direct Metrics" that isolate the model's
@@ -435,9 +452,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   model or prompt update, comparing the new version against the previous baseline on a
   held-out golden dataset. Regressions must block deployment.
 
----
+______________________________________________________________________
 
 #### Knowledge & Retrieval
+
 *Capabilities: KB/RAG, vector database, genAI XP*
 
 **`AI-GUI-31A`** — Experiment
@@ -483,9 +501,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   (by document type, language, or domain) with an intelligent router must be preferred over a
   single monolithic index.
 
----
+______________________________________________________________________
 
 #### AI Observability & Feedback Loop
+
 *Capabilities: model monitoring, observability*
 
 **`AI-GUI-32A`** — Experiment
@@ -525,11 +544,12 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   immutable storage for the duration required by compliance obligations, with the model
   version, user identity (pseudonymized), and timestamp recorded for each entry.
 
----
+______________________________________________________________________
 
 ### Data Engineering
 
 #### Data Sources
+
 *Capabilities: data platform*
 
 **`AI-GUI-09A`** — Experiment
@@ -569,9 +589,10 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
   Define specific TTL (Time-to-Live) settings to reduce redundant storage costs (e.g. in
   non-production environments).
 
----
+______________________________________________________________________
 
 #### Processing
+
 *Capabilities: data platform*
 
 **`AI-GUI-10A`** — Experiment
@@ -604,7 +625,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 - **Automated Alerting:** Real-time alerts must be configured to trigger upon detection of
   abnormal computational costs.
 
----
+______________________________________________________________________
 
 ### Security
 
@@ -617,6 +638,7 @@ be inherent to the model itself, and proof of a decision requires archiving the 
 context.
 
 #### AI Availability
+
 *Capabilities: model monitoring, orchestration*
 
 **`AI-GUI-33A`** — Experiment
@@ -648,9 +670,10 @@ context.
   be load-tested before scale rollout. Quota exhaustion scenarios must be covered by automated
   alerting and backpressure mechanisms.
 
----
+______________________________________________________________________
 
 #### AI Integrity
+
 *Capabilities: model versioning, model repository, responsible AI*
 
 **`AI-GUI-34A`** — Experiment
@@ -681,9 +704,10 @@ context.
   each promotion stage (Staging → Production). Any hash mismatch must block deployment and
   trigger an incident.
 
----
+______________________________________________________________________
 
 #### AI Confidentiality
+
 *Capabilities: responsible AI, genAI XP*
 
 **`AI-GUI-35A`** — Experiment
@@ -718,9 +742,10 @@ context.
   restricted data, the serving layer must tag the output with the corresponding confidentiality
   level and enforce downstream handling rules (see AI-GUI-29C High-Sensitivity Alerts).
 
----
+______________________________________________________________________
 
 #### AI Traceability
+
 *Capabilities: model monitoring, observability*
 
 **`AI-GUI-36A`** — Experiment
@@ -730,8 +755,8 @@ context.
   parameters, input token count, and timestamp (see AI-GUI-32A LLM tracing). Logging of raw
   inputs/outputs must comply with the applicable data confidentiality level.
 - **Non-determinism disclosure:** The non-deterministic nature of LLM outputs (at temperature
-  > 0) must be documented in the system's risk assessment. Where reproducibility is a
-  compliance requirement, temperature must be set to 0 and the random seed pinned.
+  > 0. must be documented in the system's risk assessment. Where reproducibility is a
+  >    compliance requirement, temperature must be set to 0 and the random seed pinned.
 
 **`AI-GUI-36B`** — MVP
 
@@ -758,11 +783,12 @@ context.
   must document the risk classification, required conformity assessment, and technical controls
   in place for each of the DICP criteria.
 
----
+______________________________________________________________________
 
 ### User Experience & Documentation
 
 #### Chatbot Interfaces
+
 *Capabilities: exposition*
 
 **`AI-GUI-29A`** — Experiment
@@ -798,7 +824,7 @@ context.
   documents, plans), these must be presented in a dedicated artifact/canvas panel, clearly
   distinguished from the conversational flow, and exportable with provenance metadata.
 
----
+______________________________________________________________________
 
 ## References
 
@@ -806,8 +832,7 @@ context.
 - Bluebook principles: [[https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo]{.underline}](https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo?filters=%5B%5D&searchInAttachments=true)
 - Bluebook CDIO: [[https://aodocs.altirnao.com/1/domain/airliquide.com/library/UdqAx8N08JrrUIg6dO/dashboard]{.underline}](https://aodocs.altirnao.com/1/domain/airliquide.com/library/UdqAx8N08JrrUIg6dO/dashboard)
 
-[^1]: Hereafter, when we refer to an AI project, we mean either classical ML or genAI project
+\[^1\]: Hereafter, when we refer to an AI project, we mean either classical ML or genAI project
 
-[^2]: Except for edge cases we know are dependant on the hardware state even when the random
-  seed is provided (e.g. training on GPU)
-
+\[^2\]: Except for edge cases we know are dependant on the hardware state even when the random
+seed is provided (e.g. training on GPU)

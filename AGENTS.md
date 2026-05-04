@@ -28,12 +28,13 @@ The document defines **30 standards** across **6 themes**, each graduated across
 Standard IDs follow the pattern `AI-GUI-NN{A,B,C}` (e.g., `AI-GUI-01A`).
 
 ### Themes
+
 1. **AI & Model Engineering** — Python/SQL, model versioning, orchestration, Gemini/Gemma preference, prompt engineering, agents, evaluation
-2. **Data Engineering** — centralized storage, lineage, dbt/Airbyte/pyspark/Airflow
-3. **Development Practices** — GitLab, conventional commits, GitHub Copilot required, uv for deps, PEP 8 + Google docstrings + type hints
-4. **Infrastructure & Operations** — AWS (classical ML), GCP (genAI), Alibaba Cloud (China), openTofu IaC, OTEL logging
-5. **Security** — secrets externalization (GCP Secret Manager / HashiCorp Vault), RBAC, AES-256, prompt injection defense
-6. **UX & Documentation** — AL design system, Streamlit (POC) / PowerBI+React (prod), chatbot self-identification + SSE streaming
+1. **Data Engineering** — centralized storage, lineage, dbt/Airbyte/pyspark/Airflow
+1. **Development Practices** — GitLab, conventional commits, GitHub Copilot required, uv for deps, PEP 8 + Google docstrings + type hints
+1. **Infrastructure & Operations** — AWS (classical ML), GCP (genAI), Alibaba Cloud (China), openTofu IaC, OTEL logging
+1. **Security** — secrets externalization (GCP Secret Manager / HashiCorp Vault), RBAC, AES-256, prompt injection defense
+1. **UX & Documentation** — AL design system, Streamlit (POC) / PowerBI+React (prod), chatbot self-identification + SSE streaming
 
 ## Editing Guidelines
 
@@ -45,6 +46,7 @@ Standard IDs follow the pattern `AI-GUI-NN{A,B,C}` (e.g., `AI-GUI-01A`).
 ## Git Conventions
 
 Per the standards themselves (Theme 3), this repo uses **conventional commits**:
+
 ```
 feat: add standard AI-GUI-31A for data contracts
 fix: correct phase mapping for AI-GUI-12B

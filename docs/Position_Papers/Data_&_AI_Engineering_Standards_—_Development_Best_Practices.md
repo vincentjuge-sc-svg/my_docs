@@ -11,7 +11,7 @@ doc-type: internal
 
 > **Note:** This document is a work in progress.
 
----
+______________________________________________________________________
 
 ## Perimeter
 
@@ -24,7 +24,7 @@ This document can be typically used for:
 - Sharing our best practices as part of the onboarding of a new team member
 - Converging our technical stack to our platforms standards
 
-> For AI and model engineering specific requirements (model versioning, prompt engineering, agents, data pipelines), refer to the companion document: [**Data & AI Engineering Standards — AI & Model Engineering**](./Data_&_AI_Engineering_Standards_—_AI_&_Model_Engineering.md)
+> For AI and model engineering specific requirements (model versioning, prompt engineering, agents, data pipelines), refer to the companion document: [**Data & AI Engineering Standards — AI & Model Engineering**](./Data_&_AI_Engineering_Standards_%E2%80%94_AI_&_Model_Engineering.md)
 
 ## Platform capabilities
 
@@ -38,12 +38,12 @@ According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=a
 - **Data Platform:** capabilities related to data engineering ensuring data are captured, refined, and served reliably.
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best practices encountered in software and data such as Software Development LifeCycle (SDLC) and Continuous Integration Continuous Deployment (CI/CD) are extended to traditional and generative AI applications. Note that fast-moving and innovating partners are allowed to be integrated in our technical foundations.
 
-
 ## Project lifecycle
 
 We will distinguish standards depending on the development phase. As a reminder, we describe below the 3 phases an AI project goes through with Go/NoGo gate:
 
 **Experiment**
+
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
 - **Desired outcome:**
   - Model performance assessed on a validated data sample
@@ -52,6 +52,7 @@ We will distinguish standards depending on the development phase. As a reminder,
   - Documentation of setup, used data assets and code to reproduce the experiment
 
 **MVP**
+
 - **Purpose:** 1st release in production with distinct teams for build and maintenance
 - **Desired outcome:**
   - Commitment to reach a performance metric (e.g. accuracy)
@@ -63,6 +64,7 @@ We will distinguish standards depending on the development phase. As a reminder,
   - Distinct dev vs prod environments deployed with DevOps best practices
 
 **Scale**
+
 - **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy, and maintenance
 - **Desired outcome:**
   - High availability
@@ -75,7 +77,7 @@ The standards outlined below are an application of core principles found in the 
 
 - Assessing and controlling the potential risks associated with AI systems
 - Ensuring the reliability and resilience of AI systems
-- Safeguarding stakeholder\'s personal data
+- Safeguarding stakeholder's personal data
 - Facilitating the development of explainable and transparent AI systems
 - Deploying sustainable AI systems
 
@@ -83,11 +85,12 @@ Standards are organized into themes > topics (e.g. Development Practices > Code 
 
 Air Liquide data practitioners who need to work with Air Liquide data must do so using Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
----
+______________________________________________________________________
 
 ### Development Practices
 
 #### Code Versioning
+
 *Capabilities: code/package repository, CI/CD*
 
 **`AI-GUI-11A`** — Experiment
@@ -104,9 +107,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Peer Review:** Every MR requires at least one approval from a designated peer.
 - **Release:** Every production release must be marked with a Git Tag following Semantic Versioning. Every tag must include a "Release Note".
 
----
+______________________________________________________________________
 
 #### Interactive Development Environment (IDE)
+
 *Capabilities: code/package repository*
 
 **`AI-GUI-12A`** — Experiment
@@ -118,9 +122,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 - Code must be written in formal Python modules.
 
----
+______________________________________________________________________
 
 #### Virtual Environment & Dependencies
+
 *Capabilities: code/package repository, CI/CD*
 
 **`AI-GUI-13A`** — Experiment
@@ -141,9 +146,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Dockerfile Optimization:** Container images must be minimized using multi-stage builds and lightweight base images (e.g., `python:3.11-slim`).
 - **Vulnerability Scanning:** Container images must undergo automated scanning within the GitLab CI/CD pipeline.
 
----
+______________________________________________________________________
 
 #### Code Quality
+
 *Capabilities: code/package repository*
 
 **`AI-GUI-14A`** — Experiment
@@ -163,11 +169,12 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 - **Type Hinting:** Python type hints are mandatory for all function signatures.
 
----
+______________________________________________________________________
 
 ### Infrastructure & Operations
 
 #### Cloud Provider
+
 *Capabilities: data platform, Environment*
 
 **`AI-GUI-15A`** — Experiment
@@ -184,12 +191,13 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 **`AI-GUI-15C`** — Scale
 
 - **Elasticity & Serverless Strategy:** Implement autoscaling and serverless architectures where possible to ensure high availability and limit resource consumption.
-- **Resilience & Disaster Recovery:** Architecture must support multi-zone or multi-region deployments based on the application\'s criticality to ensure reliability and resilience.
+- **Resilience & Disaster Recovery:** Architecture must support multi-zone or multi-region deployments based on the application's criticality to ensure reliability and resilience.
 - **High Availability (HA):** Mission-critical systems must maintain high availability through automated failover mechanisms to ensure continuous service and safety.
 
----
+______________________________________________________________________
 
 #### FinOps
+
 *Capabilities: Environment*
 
 **`AI-GUI-16A`** — Experiment
@@ -206,9 +214,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 - **Continuous monitoring:** Financial performance is monitored continuously through real-time dashboards and standardized metadata tagging for granular cost attribution. Any deviation from the projected cost must be immediately flagged by automated budget alerts.
 
----
+______________________________________________________________________
 
 #### Logging
+
 *Capabilities: Environment*
 
 **`AI-GUI-17A`** — Experiment
@@ -224,9 +233,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 - **Centralized Telemetry:** Logging must be centralized using enterprise tools (e.g., Datadog or Cloud Logging) via OpenTelemetry (OTEL) for vendor-agnostic, standardized monitoring.
 
----
+______________________________________________________________________
 
 #### Monitoring
+
 *Capabilities: Environment*
 
 **`AI-GUI-18C`** — Scale
@@ -236,9 +246,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Model performance:** see AI-GUI-08C (AI & Model Engineering Standards).
 - **Token & API usage:** see AI-GUI-17B.
 
----
+______________________________________________________________________
 
 #### Environments
+
 *Capabilities: A/B testing, CI/CD*
 
 **`AI-GUI-19B`** — MVP
@@ -248,12 +259,13 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 **`AI-GUI-19C`** — Scale
 
 - **Standardized Tiering (Dev, Pre-prod, Prod):** Projects must implement a three-tier architecture.
-- **Deployment strategy:** You must deploy according to a strategy (e.g. blue/green, canary, rolling or A/B) based on the use case\'s criticality and the required level of human supervision.
+- **Deployment strategy:** You must deploy according to a strategy (e.g. blue/green, canary, rolling or A/B) based on the use case's criticality and the required level of human supervision.
 - **Automated CI/CD Pipelines:** All code and model deployments must be handled by automated pipelines to ensure reproducibility, auditability, and to minimize human error in critical systems.
 
----
+______________________________________________________________________
 
 #### Infrastructure as Code (IaC)
+
 *Capabilities: Environment*
 
 **`AI-GUI-20A`** — Experiment
@@ -265,11 +277,12 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **IaC Tooling:** Infrastructure must be provisioned using [[openTofu]{.underline}](https://tech-guides.apps.airliquide.com/docs/cs/gcp-lzi/tooling/algcp-tf-provider/).
 - **Architectural Decision Records (ADR):** In the event of significant architecture decisions, teams must record them in an **ADR**, and share them in TADA and CTO team.
 
----
+______________________________________________________________________
 
 ### Security
 
 #### Secrets Management
+
 *Capabilities: Environment*
 
 **`AI-GUI-21A`** — Experiment
@@ -286,9 +299,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Automated Secret Detection:** Every GitLab project must have Secret Detection enabled in the CI/CD pipeline to "monitor and alert in the event of deviations" (e.g., accidental commits of hardcoded keys).
 - **Incident Revocation:** In the event of a system breach or incident reporting, secrets must be immediately revocable via the central vault.
 
----
+______________________________________________________________________
 
 #### Access Control
+
 *Capabilities: Environment*
 
 **`AI-GUI-22A`** — Experiment
@@ -309,9 +323,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Just-In-Time (JIT) Access:** Elevated administrative privileges should be granted on-demand and for a limited duration, rather than assigned permanently, to mitigate the risk of credential theft.
 - **Infrastructure as Code (IaC) Provisioning:** All access rights and role assignments must be defined and granted via declarative code.
 
----
+______________________________________________________________________
 
 #### Encryption — Data at Rest
+
 *Capabilities: Environment*
 
 **`AI-GUI-23A`** — Experiment
@@ -327,9 +342,10 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 - **Cloud-Native Controls:** Hardware Security Module (HSM) Keys is mandatory for "confidential secret" data.
 
----
+______________________________________________________________________
 
 #### Encryption — Data in Transit
+
 *Capabilities: Environment*
 
 **`AI-GUI-24A`** — Experiment
@@ -345,16 +361,18 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 - **Certificate Management:** Use a centralized, automated certificate authority (CA) for issuing and rotating short-lived certificates.
 
----
+______________________________________________________________________
 
 #### Encryption — Data in Use
+
 *Capabilities: Environment*
 
 *(Standards to be defined — no requirements at any phase yet.)*
 
----
+______________________________________________________________________
 
 #### Adversarial Defense
+
 *Capabilities: guardrails*
 
 **`AI-GUI-26B`** — MVP
@@ -366,20 +384,22 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Adversarial Testing:** Test models against edge cases or intentional attempts to "break" the model.
 - **Validation at Boundaries:** see AI-GUI-05C (AI & Model Engineering Standards).
 
----
+______________________________________________________________________
 
 ### User Experience & Documentation
 
 #### General Design System
+
 *Capabilities: exposition*
 
 **`AI-GUI-27B`** — MVP
 
 - **Standardized Design Language:** UI components must utilize the [Group's approved design system](https://sites.google.com/airliquide.com/design-system/) to ensure a familiar, accessible, and inclusive experience.
 
----
+______________________________________________________________________
 
 #### Data Insights & Visualization
+
 *Capabilities: exposition, data platform*
 
 **`AI-GUI-28A`** — Experiment
@@ -396,7 +416,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Interpretability Layer:** Visualizations must clearly distinguish between genuine data and AI-generated inferences.
 - **Explainability:** AI systems should be as explainable as possible, with interfaces that allow users to understand outputs, sources, and limitations. Black box model risks should be assessed and mitigated.
 
----
+______________________________________________________________________
 
 #### Project Documentation
 
@@ -420,7 +440,7 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - **Operating Manuals:** Details of routine maintenance, knowledge base issues, and a technical FAQ to support a "healthy working experience" for support teams.
 - **Incident & Recovery Procedures:** Rapid-handling guide for incidents, utilizing relevant reporting and analysis tools to mitigate operational risks.
 
----
+______________________________________________________________________
 
 ## References
 
@@ -428,4 +448,4 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 - Bluebook principles: [[https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo]{.underline}](https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo?filters=%5B%5D&searchInAttachments=true)
 - Bluebook CDIO: [[https://aodocs.altirnao.com/1/domain/airliquide.com/library/UdqAx8N08JrrUIg6dO/dashboard]{.underline}](https://aodocs.altirnao.com/1/domain/airliquide.com/library/UdqAx8N08JrrUIg6dO/dashboard)
 
-[^1]: Hereafter, when we refer to an AI project, we mean either classical ML or genAI project
+\[^1\]: Hereafter, when we refer to an AI project, we mean either classical ML or genAI project

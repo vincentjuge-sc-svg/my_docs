@@ -5,11 +5,11 @@ author: D&IT
 level: 1
 audience: [DIT]
 doc-type: internal
-status: "{proposed | rejected | accepted | deprecated | … | superseded by ADR-0123}"
-date: { YYYY-MM-DD when the decision was last updated }
-decision-makers: { list everyone involved in the decision }
-consulted: { list everyone whose opinions are sought (typically subject-matter experts); and with whom there is a two-way communication }
-informed: { list everyone who is kept up-to-date on progress; and with whom there is a one-way communication }
+status: '{proposed | rejected | accepted | deprecated | … | superseded by ADR-0123}'
+date: {YYYY-MM-DD when the decision was last updated: null}
+decision-makers: {list everyone involved in the decision: null}
+consulted: {list everyone whose opinions are sought (typically subject-matter experts); and with whom there is a two-way communication: null}
+informed: {list everyone who is kept up-to-date on progress; and with whom there is a one-way communication: null}
 ---
 
 # ADR Template
@@ -53,7 +53,7 @@ Chosen option: "{title of option 1}", because {justification. e.g., only option,
 
 {Describe how the implementation of/compliance with the ADR can/will be confirmed. Is the chosen design and its implementation in line with the decision? E.g., a design/code review or a test with a library such as ArchUnit can help validate this. Note that although we classify this element as optional, it is included in many ADRs.}
 
----
+______________________________________________________________________
 
 ## 📐 The Twelve-Factors Architecture
 
@@ -135,7 +135,7 @@ Ensure that the architecture can be easily maintained, understood, and evolved o
 
 **🤖 AI Lens:** AI components require a distinct maintenance posture: models degrade over time (concept drift, data drift), prompts need iterative refinement, and knowledge bases require continuous refresh. Implement automated evaluation pipelines (evals) as the AI equivalent of unit/integration tests — measuring accuracy, relevance, toxicity, and compliance on representative datasets. Version-control prompts, system instructions, and tool schemas alongside application code. Document model selection rationale, known limitations, and failure modes. Plan for the human-in-the-loop processes needed during transitional phases and for high-stakes decisions.
 
----
+______________________________________________________________________
 
 ### Twelve-Factors Scoring Matrix
 
@@ -143,21 +143,21 @@ Rate each option on each principle from ⭐ (1) to ⭐⭐⭐⭐⭐ (5).
 
 | Principle | Option A | Option B | Option C |
 | --- | --- | --- | --- |
-| Modularity |  |  |  |
-| Separation of Concerns |  |  |  |
-| Simplicity / Cost |  |  |  |
-| Scalability |  |  |  |
-| Flexibility |  |  |  |
-| Resilience & Observability |  |  |  |
-| Performance |  |  |  |
-| Security & Compliance |  |  |  |
-| Data Architecture & Governance |  |  |  |
-| Consistency |  |  |  |
-| Reusability |  |  |  |
-| Maintainability & Evolvability |  |  |  |
-| **Total** |  |  |  |
+| Modularity | | | |
+| Separation of Concerns | | | |
+| Simplicity / Cost | | | |
+| Scalability | | | |
+| Flexibility | | | |
+| Resilience & Observability | | | |
+| Performance | | | |
+| Security & Compliance | | | |
+| Data Architecture & Governance | | | |
+| Consistency | | | |
+| Reusability | | | |
+| Maintainability & Evolvability | | | |
+| **Total** | | | |
 
----
+______________________________________________________________________
 
 ## 🤖 AI-Specific Decision Dimensions
 
@@ -189,7 +189,7 @@ Rate each option on each principle from ⭐ (1) to ⭐⭐⭐⭐⭐ (5).
 - **Drift detection**: {How will model/data drift be detected and addressed?}
 - **Cost monitoring**: {How will inference costs be tracked and optimized?}
 
----
+______________________________________________________________________
 
 ## Deep Dive of Options Considered
 
@@ -218,7 +218,7 @@ Rate each option on each principle from ⭐ (1) to ⭐⭐⭐⭐⭐ (5).
 - Bad, because {argument d}
 - …
 
----
+______________________________________________________________________
 
 ## More Information
 
