@@ -386,6 +386,92 @@ Air Liquide data practitioners who need to work with Air Liquide data must do so
 
 ---
 
+### Security
+
+The DICP framework — **Disponibilité (Availability), Intégrité (Integrity), Confidentialité (Confidentiality), Preuve (Traceability)** — is the information security classification framework recommended by ANSSI and aligned with ISO 27001. Its application to AI systems introduces structural tensions absent from classical information systems: availability becomes qualitative, integrity cannot always be verified by checksum, confidentiality risks may be inherent to the model itself, and proof of a decision requires archiving the full execution context.
+
+#### AI Availability
+*Capabilities: model monitoring, orchestration*
+
+**`AI-GUI-33A`** — Experiment
+
+- **Third-party inference SLA:** When relying on external model APIs (e.g., Vertex AI, Azure OpenAI), document the provider's SLA and assess the impact of downtime or throttling on the use case. API-dependent availability is outside the team's control and must be factored into the risk assessment.
+- **Functional availability baseline:** Define what "available" means for the use case beyond uptime: acceptable latency thresholds, minimum output quality, and quota limits must be documented as functional availability criteria.
+
+**`AI-GUI-33B`** — MVP
+
+- **Fallback strategy:** Production systems must implement a documented fallback strategy for inference endpoint failures: degraded mode (simpler local model), graceful error messaging, or human escalation. Silent failure is prohibited.
+- **Functional drift detection:** Monitoring must include output quality metrics (see AI-GUI-32) in addition to infrastructure uptime probes. A model that is technically "up" but whose response quality has degraded constitutes a functional availability failure.
+
+**`AI-GUI-33C`** — Scale
+
+- **Multi-region / multi-provider resilience:** High-criticality inference workloads must define a provider redundancy strategy (active-passive or active-active) to avoid single-provider dependency. Contractual SLAs must be backed by circuit-breaker patterns in the serving layer.
+- **Capacity planning:** Token quotas, request throughput limits, and cold-start latency must be load-tested before scale rollout. Quota exhaustion scenarios must be covered by automated alerting and backpressure mechanisms.
+
+---
+
+#### AI Integrity
+*Capabilities: model versioning, model repository, responsible AI*
+
+**`AI-GUI-34A`** — Experiment
+
+- **Training data integrity:** The provenance and integrity of training datasets must be documented. Any known or suspected corruption, bias, or poisoning risk must be explicitly disclosed (see AI-GUI-06A Bias and Limitation Disclosure).
+- **Model artifact signing:** Model weights, ONNX exports, and checkpoints must be hashed (SHA-256 minimum) and the hash stored alongside the artifact in the model registry. Silent substitution of model weights constitutes an AI supply chain attack.
+
+**`AI-GUI-34B`** — MVP
+
+- **Output validation guardrails:** Model outputs must pass through validation guardrails (e.g., NeMo Guardrails, Llama Guard, or equivalent) before being surfaced to users or downstream systems. Outputs that fail validation must be blocked and logged, not silently degraded.
+- **Environment separation:** Training and serving environments must be strictly isolated. A model artifact promoted to production must be immutable — no in-place modification of weights or configuration is permitted post-promotion.
+
+**`AI-GUI-34C`** — Scale
+
+- **Adversarial robustness testing:** Before scale deployment, models must undergo structured adversarial input testing (data poisoning simulation, prompt injection, boundary inputs) to assess integrity under attack conditions. Results must be documented and remediation tracked.
+- **Continuous artifact integrity checks:** The CI/CD pipeline must verify artifact hashes at each promotion stage (Staging → Production). Any hash mismatch must block deployment and trigger an incident.
+
+---
+
+#### AI Confidentiality
+*Capabilities: responsible AI, genAI XP*
+
+**`AI-GUI-35A`** — Experiment
+
+- **Training data anonymization:** Models must not be trained on raw PII or confidential data unless a Data Protection Impact Assessment (DPIA) has been completed. Differential privacy or anonymization techniques must be applied where required.
+- **Prompt confidentiality:** System prompts must be treated as confidential artifacts. They must not be logged in plain text in shared observability tools, and access must be restricted to authorized team members.
+
+**`AI-GUI-35B`** — MVP
+
+- **RAG access control at chunk level:** In RAG architectures, access control must be enforced at the chunk/document level, not only at the application layer. A user must only retrieve chunks they are authorized to access based on their identity and confidentiality classification (see AI-GUI-31B Metadata filtering).
+- **Tenant isolation:** In multi-user or multi-tenant inference deployments, prompt context (including conversation history and retrieved documents) must be strictly isolated between tenants. Cross-tenant context leakage must be tested before production release.
+- **Prompt injection defense:** Systems must implement input sanitization and prompt injection detection to prevent users from extracting system prompts or overriding model instructions via crafted inputs.
+
+**`AI-GUI-35C`** — Scale
+
+- **Membership inference risk assessment:** For models fine-tuned on proprietary or sensitive datasets, a membership inference risk assessment must be conducted to evaluate the risk of data exfiltration via model querying. Mitigations (output filtering, query rate limiting) must be documented.
+- **Confidentiality-aware output routing:** If a response is derived from confidential or restricted data, the serving layer must tag the output with the corresponding confidentiality level and enforce downstream handling rules (see AI-GUI-29C High-Sensitivity Alerts).
+
+---
+
+#### AI Traceability
+*Capabilities: model monitoring, observability*
+
+**`AI-GUI-36A`** — Experiment
+
+- **Inference context logging:** Every model call must log the exact execution context required for auditability: model name and version, prompt hash or version, temperature and sampling parameters, input token count, and timestamp (see AI-GUI-32A LLM tracing). Logging of raw inputs/outputs must comply with the applicable data confidentiality level.
+- **Non-determinism disclosure:** The non-deterministic nature of LLM outputs (at temperature > 0) must be documented in the system's risk assessment. Where reproducibility is a compliance requirement, temperature must be set to 0 and the random seed pinned.
+
+**`AI-GUI-36B`** — MVP
+
+- **Decision auditability:** For any AI-assisted decision that may affect a user or business outcome, the system must be able to reconstruct the full decision context: model version, prompt version, retrieved documents (if RAG), and the output produced. This audit trail must be queryable and retained for the duration required by the applicable compliance framework.
+- **Explainability for high-risk decisions:** Where AI outputs inform decisions classified as high-risk under the EU AI Act or internal governance frameworks, the system must expose an explainability mechanism (attention maps, SHAP values, chain-of-thought trace, or LLM-as-judge scoring) to support human review.
+
+**`AI-GUI-36C`** — Scale
+
+- **Immutable audit log:** All model inputs, outputs, and decisions must be stored in immutable, append-only storage (e.g., GCS with object versioning and retention lock, or equivalent). The log must include model version, user identity (pseudonymized), timestamp, and confidentiality classification for each entry.
+- **DPIA trigger:** Any AI processing involving profiling, automated decision-making, or sensitive personal data must systematically trigger a Data Protection Impact Assessment (DPIA / AIPD). The DPIA must be reviewed whenever the model, data sources, or use case scope change materially.
+- **AI Act compliance mapping:** For systems in scope of the EU AI Act, a compliance mapping must document the risk classification, required conformity assessment, and technical controls in place for each of the DICP criteria.
+
+---
+
 ### User Experience & Documentation
 
 #### Chatbot Interfaces
