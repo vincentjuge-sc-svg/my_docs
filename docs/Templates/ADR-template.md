@@ -1,10 +1,18 @@
 ---
+title: ADR Template
+description: ADR template for documenting architectural decisions in software development
+author: D&IT
+level: 1
+audience: [DIT]
+doc-type: internal
 status: "{proposed | rejected | accepted | deprecated | … | superseded by ADR-0123}"
 date: { YYYY-MM-DD when the decision was last updated }
 decision-makers: { list everyone involved in the decision }
 consulted: { list everyone whose opinions are sought (typically subject-matter experts); and with whom there is a two-way communication }
 informed: { list everyone who is kept up-to-date on progress; and with whom there is a one-way communication }
 ---
+
+# ADR Template
 
 # {short title, representative of solved problem and found solution}
 
