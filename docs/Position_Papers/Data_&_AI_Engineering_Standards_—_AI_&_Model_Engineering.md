@@ -9,7 +9,9 @@ audience: [DIT]
 doc-type: internal
 ---
 
-# DIT-GUXXX - Data & AI Engineering Standards — AI & Model Engineering
+> **Note:** This document is a work in progress.
+
+# DIT-GUXXX - GenAI Engineering Standards
 
 ---
 
@@ -39,8 +41,8 @@ This document can be typically used for:
 
 According to principle [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD),
 we attach to each standard the relevant platform capability enabled to ensure modularity and
-reusability. A capability is a building block of the technical solution. They are categorized
-as follow:
+reusability. A capability is a building block of the technical solution. They are described in
+the following diagram:
 
 <div style="text-align: center;">
 
@@ -50,19 +52,17 @@ as follow:
 
 *Figure: capabilities of the Data & AI Platform*
 
-- **Predictive Machine Learning (ML):** capabilities strongly relying on the data platform stack
+- **Classical Machine Learning (ML):** capabilities strongly relying on the data platform stack,
   especially for accessing the data. We decouple experimentation from product creation
   (e.g. AI Labs/ML XP vs CI/CD), which provide reusable modules to ensure the best level of
   security and to reduce the time to market.
 - **genAI:** capabilities split between workplace empowered tools (e.g. self-service agents such
-  as Gemini chatbot or notebookLM) and self-managed genAI products (e.g. Buying or ALign
+  as Gemini chatbot or NotebookLM) and self-managed genAI products (e.g. Buying or ALign
   chatbots).
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications.
-  Best practices encountered in software and data such as Software Development LifeCycle (SDLC)
-  and Continuous Integration Continuous Deployment (CI/CD) are extended to traditional and
-  generative AI applications.
-
-
+  Best practices encountered in software and data engineering — such as Software Development
+  LifeCycle (SDLC) and Continuous Integration Continuous Deployment (CI/CD) — are extended to
+  traditional and generative AI applications.
 
 ## Project lifecycle
 
@@ -113,15 +113,17 @@ We remind below those which will most influence the present standards:
 - Deploying sustainable AI systems
 
 Standards are organized into themes > topics (e.g. Model Engineering > Programming Language).
+
 We provide them for each topic at each phase. They must be understood as minimal requirements.
 For ease of reference, we associate to each principle = (topic × phase) a unique identifier
 **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the
-**A:** experiment, **B:** MVP or **C:** scale phase. The subsequent phase inherits and overrides
+**A:** experiment, **B:** MVP or **C:** scale phase. 
+
+The subsequent phase inherits and overrides
 (whenever applicable) the specifications of the previous stage. To each topic we attach the
 enabled capability listed in Section [Platform Capabilities](#platform-capabilities).
 
-The two diagrams below represent the GenAI pattern map and the end-to-end Data & AI platform
-architecture that these standards are designed to cover:
+The diagram below represents the GenAI pattern map that these standards are designed to cover:
 
 ![GenAI Patterns Map](./schemas/ai_app_patterns_map_1.drawio.png)
 
@@ -131,97 +133,72 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
 ---
 
-### AI & Model Engineering
-
-#### Programming Language
-*Capabilities: code/package repository*
-
-**`AI-GUI-01A`** — Experiment
-
-- **Python and SQL:** Python is the mandatory language for all new AI and Machine Learning
-  projects.
-  - All new developments must use the latest major version of Python.
-  - The use of R or Julia is discouraged for new projects to avoid fragmentation of skills
-    and support.
-- SQL remains an authorized processing language for data preparation and retrieval tasks.
-
-**`AI-GUI-01C`** — Scale
-
-- **Upgrade to latest version:** Teams must commit to migrating to the latest stable minor
-  version regularly to leverage critical security patches and performance optimizations.
-
----
-
-#### Model Versioning
-*Capabilities: model versioning, model repository*
-
-**`AI-GUI-02A`** — Experiment
-
-- **Reproducibility:** Any results must be exactly reproducible[^2]. This translates in
-  versioning models to the highest degree such as hyperparameters (e.g., maximum depth of
-  random forest tree, learning rate, etc.), or exact model version
-  (e.g. claude-sonnet-4-6@20251030), temperature.
-- For ease of reuse, we recommend saving intermediate steps such as checkpoints and weights
-  of trained models.
-
-**`AI-GUI-02B`** — MVP
-
-- **Semantic versioning:** Production models used for inference must follow semantic versioning
-  and be stored in a dedicated **model registry** (e.g. MLflow Model Registry, AWS SageMaker
-  Model Registry, or GCP Vertex AI Model Registry) — distinct from generic artifact registries
-  — to enable lineage tracking, stage promotion (Staging → Production), and rollback.
-
-**`AI-GUI-02C`** — Scale
-
-- **Automated versioning:** Versioning must be managed via an automated CI/CD pipeline to
-  ensure full reproducibility and the ability to revert to previous versions at any time.
-- Avoid using "auto-update" or "latest" model aliases in production — relying on these can
-  lead to silent, unpredicted changes in behavior.
-- All parameters and hyperparameters used during model generation must be included in the
-  metadata.
-- **Inference-time versioning:** The serving layer (API endpoint, batch job) must record the
-  exact model version used for each prediction to ensure full auditability.
-
----
-
-#### Orchestration Framework[^3]
+#### Agent and Orchestration Framework
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
 **`AI-GUI-03A`** — Experiment
 
-- **Standard framework:** Rely on an established orchestration framework suited to the use
-  case type:
+- **Standard framework:** Rely on an established orchestration framework suited to the use case type:
   - Classical ML pipelines: scikit-learn pipelines, Kedro, Metaflow
   - GenAI / agentic workflows: ADK (Agent Development Kit), LangGraph, LlamaIndex
-  - The choice must be justified; avoid custom orchestration logic that reinvents existing
-    primitives.
-- **Orchestration patterns:** Select the appropriate control-flow pattern for your use case:
+  - The choice must be justified; avoid custom orchestration logic that reinvents existing primitives.
+
+- **Orchestration patterns:** Select the appropriate control-flow pattern for your use case and document the choice:
   - **Sequential chain:** linear step execution, suited for deterministic pipelines
-  - **Conditional routing:** branch logic based on model output or metadata
-    (e.g., router → specialized sub-agent)
-  - **State machine:** explicit states and transitions, suited for multi-turn interactions
-    with memory
-  - **Multi-agent:** coordinated ensemble of specialized agents (see AI-GUI-07)
+  - **Conditional routing:** branch logic based on model output or metadata (e.g., router → specialized sub-agent)
+  - **State machine:** explicit states and transitions, suited for multi-turn interactions with memory
+  - **ReAct (Reason + Act):** interleaved reasoning and tool-use steps; the recommended baseline pattern for tool-augmented agents. The agent alternates between thinking steps and action steps until a stopping condition is met. The stopping condition must be explicit and defined at the harness level, not delegated to the model's judgment.
+  - **Plan-and-Execute:** a planner component generates a structured task list upfront; one or more executor components carry out each step sequentially or in parallel. Suited for long-horizon tasks where the scope is partially predictable. The plan itself must be logged and versioned alongside the execution trace.
+  - **Multi-agent:** coordinated ensemble of specialized agents (see AI-GUI-07); use when the task requires distinct domain expertise, parallel workstreams, or horizontal scaling of reasoning. The coordination topology (supervisor, peer-to-peer handoff, blackboard) must be explicitly documented.
+
+- **Tool use policy:** The set of tools accessible to an agent must be explicitly defined at design time and never inherited implicitly from the framework defaults:
+  - Each tool must be individually whitelisted for the agent; wildcard or unrestricted access is prohibited.
+  - The tool set must be limited to the functional minimum required for the specific use case (principle of least privilege).
+  - Each tool must expose a typed schema (OpenAPI or MCP-compatible); untyped or free-form tool signatures are prohibited (see AI-GUI-07A).
+  - Any extension of an agent's tool set after initial design must go through a change review and be reflected in the documented capability inventory.
 
 **`AI-GUI-03B`** — MVP
 
 - **Basic guardrails:** Guardrails are set up to prevent misuse of the application.
   At minimum: input length limits, output content filtering, and rate limiting per identity.
+
 - **Context window management:** Implement an explicit strategy to prevent context overflow:
   - Chat memory: windowed (last N turns), summarization-based, or token-trimming
   - For long documents: chunk-and-retrieve rather than loading full content in context
 
+- **Autonomy limits and human-in-the-loop (HITL):** The orchestration framework must enforce explicit autonomy limits independently of the agent's own confidence or reasoning:
+  - **Critical operation gates:** operations classified as critical — including data deletion, significant financial transactions, or privilege escalation — must trigger a mandatory human authorization step hardcoded at the orchestration layer. The agent's internal confidence score is not a valid substitute for explicit human approval, regardless of its magnitude.
+  - **HITL checkpoints:** the framework must support configurable pause-and-confirm checkpoints between orchestration steps, allowing operators to inject human review at any stage of a workflow without modifying agent logic. Checkpoints must be logged as first-class trace events.
+
+- **Session execution budgets:** Every agentic session must operate within enforced execution budgets defined at the framework level, not within the agent's own logic:
+  - `max_iterations`: maximum number of reasoning/action cycles before the session is forcibly terminated.
+  - `max_token_usage`: cumulative token budget (input + output) across all model calls within the session.
+  - `max_cost`: estimated cost ceiling; the framework must terminate the session and emit a structured alert when this threshold is approached or reached.
+  - Budget exhaustion must result in a graceful halt with a structured summary of the session state — partial or hallucinated completions presented as final outputs are prohibited.
+
+- **End-to-end trace emission:** From MVP onward, each orchestration step must emit a structured trace event capturing: step type (model call, tool call, routing decision, HITL checkpoint), input/output payload hash, latency, token usage, and cost contribution. Traces must be correlated by a session ID to allow end-to-end reconstruction of the agent's decision path (see AI-GUI-32B).
+
 **`AI-GUI-03C`** — Scale
 
-- **Compatibility with observability:** Framework must be natively compatible with or
-  instrumented for:
+- **Compatibility with observability:** Framework must be natively compatible with or instrumented for:
   - Experiment tracking tool
   - Observability / tracing tool (see AI-GUI-32)
   - Guardrails enforcement
   - Human-in-the-loop (HITL) integration
+
 - **Failure handling:** Orchestration must implement retry logic with exponential back-off,
-  dead-letter queues for unrecoverable failures, and structured error propagation between
-  steps.
+  dead-letter queues for unrecoverable failures, and structured error propagation between steps.
+
+- **Budget enforcement at infrastructure level:** Execution budgets defined in AI-GUI-03B must be enforced at the infrastructure layer, not only in application code:
+  - Budgets must be configurable per agent type, per workflow, and per user or tenant.
+  - Budget exhaustion events must feed the observability layer (see AI-GUI-32C) and trigger automated alerts to the on-call team.
+  - Historical budget consumption data must be retained to support capacity planning and cost optimization cycles.
+
+- **Decision traceability and audit:** At scale, the orchestration layer must guarantee end-to-end decision traceability across the full agent lifecycle:
+  - Every agent action — tool invocation, sub-agent delegation, routing decision, HITL trigger, and session termination — must be recorded in an immutable, append-only trace store with a causal link to the initiating user request.
+  - Traces must be queryable by session ID, user identity (pseudonymized), agent type, and time range to support incident investigation and compliance audit.
+  - The trace schema must be versioned; any breaking change requires a migration plan to preserve retroactive queryability.
+  - Trace retention duration must align with the applicable compliance framework (see AI-GUI-36C).
 
 ---
 
@@ -231,7 +208,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 **`AI-GUI-04A`** — Experiment
 
 - **Google first:** You should first assess Google models (Gemini, Gemma) from Vertex AI as a
-  baseline. Alternative models (e.g., Anthropic, Qwen, Mistral) may only be considered if a
+  baseline. Alternative models (e.g., Bedrock, Anthropic, Qwen, Mistral) may only be considered if a
   performance benchmark demonstrates a significant advantage in accuracy, latency, or cost that
   cannot be met by the baseline models. Any model must be accessed through Vertex AI Model
   Garden. Models that are known for generating content out of our code of conduct must be
@@ -834,4 +811,3 @@ context.
 [^2]: Except for edge cases we know are dependant on the hardware state even when the random
   seed is provided (e.g. training on GPU)
 
-[^3]: Not to be confused with data engineering orchestration framework such as Airflow
