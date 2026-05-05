@@ -40,7 +40,7 @@ we attach to each standard the relevant platform capability enabled to ensure mo
 reusability. A capability is a building block of the technical solution. They are described in the
 following diagram:
 
-![Platform capabilities](./schemas/data_ai_architecture_1.drawio.png)
+![](./schemas/data_ai_architecture_1.drawio.png)
 
 *Figure: capabilities of the Data & AI Platform*
 
@@ -175,7 +175,21 @@ ______________________________________________________________________
 **`AI-GUI-03B`** — MVP
 
 - **Basic guardrails:** Guardrails are set up to prevent misuse of the application. At minimum:
-  input length limits, output content filtering, and rate limiting per identity.
+
+  - Input validation: length limits, schema enforcement, and prompt injection detection
+    (pattern-based or model-based classifier).
+  - Output filtering: content policy enforcement and PII detection before delivery to the caller.
+  - Rate limiting per authenticated identity, with a separate burst limit and a sustained-rate
+    limit.
+  - Domain restriction: the guardrail layer must enforce a configurable allowlist of permitted
+    topics or operation types; requests outside scope must be rejected with a structured error, not
+    silently re-routed
+
+  Guardrails can be divided into two types: a low-level NSFW check done by the model provider (which
+  is not configurable for the use case), and a business-scope guardrail to ensure models respond in
+  the context of the use case, those can be enforced at the orchestration layer,
+
+![](./schemas/guardrails_diagram_en.drawio.png)
 
 - **Context window management:** Implement an explicit strategy to prevent context overflow:
 
