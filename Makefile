@@ -10,7 +10,7 @@
 UV ?= uv
 APP ?= zensical
 
-.PHONY: setup run dev install help
+.PHONY: setup run install help
 
 setup:
 	@echo "Setting up environment with uv"
@@ -40,6 +40,5 @@ help:
 	@echo "Makefile targets:"
 	@echo "  make setup   # Create venv and install deps (first time)"
 	@echo "  make run     # Run app (default APP=$(APP))"
-	@echo "  make dev     # Run in dev mode (--reload)"
 	@echo "  make install # Install deps (pyproject.toml > requirements.txt)"
 	@echo "  make help    # Show this help"
