@@ -122,8 +122,6 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ![GenAI Patterns Map](./schemas/ai_app_patterns_map_1.drawio.png)
 
-______________________________________________________________________
-
 ## `AI-GUI-03` Agent and Orchestration Framework
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
@@ -258,8 +256,6 @@ ______________________________________________________________________
     retroactive queryability.
   - Trace retention duration must align with the applicable compliance framework (see AI-GUI-36C).
 
-______________________________________________________________________
-
 ## `AI-GUI-04` Model Origin
 
 *Capabilities: LLM model garden, genAI XP, responsible AI*
@@ -276,8 +272,6 @@ ______________________________________________________________________
 - **Model access layer:** Never call model provider APIs directly from application code. All model
   calls must be routed through a unified access layer (e.g., Portkey, LiteLLM, or Vertex AI) to
   ensure consistent logging, rate limiting, and provider fallback.
-
-______________________________________________________________________
 
 ## `AI-GUI-05` Prompt Engineering
 
@@ -325,8 +319,6 @@ ______________________________________________________________________
 - **Multimodal inputs:** When handling non-text inputs (images, audio, documents), implement format
   validation, size limits, and content moderation before passing to the model.
 
-______________________________________________________________________
-
 ## `AI-GUI-06` Training & Fine-Tuning
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
@@ -369,8 +361,6 @@ ______________________________________________________________________
   receives traffic in read-only mode), A/B testing (controlled traffic split with statistical
   significance tracking), and canary rollout (gradual rollout with automated rollback on
   degradation).
-
-______________________________________________________________________
 
 ## `AI-GUI-07` Agents
 
@@ -447,8 +437,6 @@ ______________________________________________________________________
   Malicious instructions embedded in tool outputs (web pages, documents, API responses) must be
   detected and neutralized at the harness boundary, not delegated to the LLM's own judgment.
 
-______________________________________________________________________
-
 ## `AI-GUI-08` Evaluation
 
 *Capabilities: model monitoring*
@@ -489,8 +477,6 @@ ______________________________________________________________________
   prompt update, comparing the new version against the previous baseline on a held-out golden
   dataset. Regressions must block deployment.
 
-______________________________________________________________________
-
 ## `AI-GUI-30` Knowledge Source Readiness
 
 *Capabilities: KB/RAG, data governance, responsible AI*
@@ -498,8 +484,6 @@ ______________________________________________________________________
 > **Positioning:** This section must be satisfied before any knowledge source is ingested into a RAG
 > pipeline (AI-GUI-31). It defines the data maturity prerequisites that determine whether a source
 > is eligible for ingestion at each project phase.
-
-______________________________________________________________________
 
 **`AI-GUI-30A`** — Experiment
 
@@ -618,8 +602,6 @@ ______________________________________________________________________
   source must be deleted from the index, ACL references must be cleaned up, and the offboarding must
   be logged in the source catalog with a timestamp and rationale.
 
-______________________________________________________________________
-
 ## `AI-GUI-31` Knowledge & Retrieval
 
 *Capabilities: KB/RAG, vector database, genAI XP*
@@ -712,8 +694,6 @@ ______________________________________________________________________
   a subset of indexes constitutes a confidentiality breach. ACL enforcement must be implemented at
   the router level, not assumed to be enforced independently by each index.
 
-______________________________________________________________________
-
 ## `AI-GUI-32` AI Observability & Feedback Loop
 
 *Capabilities: model monitoring, observability*
@@ -754,8 +734,6 @@ ______________________________________________________________________
 - **Long-term audit trail:** All model inputs, outputs, and decisions must be retained in immutable
   storage for the duration required by compliance obligations, with the model version, user identity
   (pseudonymized), and timestamp recorded for each entry.
-
-______________________________________________________________________
 
 ## Security
 
@@ -798,8 +776,6 @@ and proof of a decision requires archiving the full execution context.
   load-tested before scale rollout. Quota exhaustion scenarios must be covered by automated alerting
   and backpressure mechanisms.
 
-______________________________________________________________________
-
 ### `AI-GUI-34` AI Integrity
 
 *Capabilities: model versioning, model repository, responsible AI*
@@ -830,8 +806,6 @@ ______________________________________________________________________
 - **Continuous artifact integrity checks:** The CI/CD pipeline must verify artifact hashes at each
   promotion stage (Staging → Production). Any hash mismatch must block deployment and trigger an
   incident.
-
-______________________________________________________________________
 
 ### `AI-GUI-35` AI Confidentiality
 
@@ -906,8 +880,6 @@ ______________________________________________________________________
   data, the serving layer must tag the output with the corresponding confidentiality level and
   enforce downstream handling rules (see AI-GUI-29C High-Sensitivity Alerts).
 
-______________________________________________________________________
-
 ### `AI-GUI-36` AI Traceability
 
 *Capabilities: model monitoring, observability*
@@ -946,8 +918,6 @@ ______________________________________________________________________
   document the risk classification, required conformity assessment, and technical controls in place
   for each of the DICP criteria.
 
-______________________________________________________________________
-
 ## User Experience & Documentation
 
 *Capabilities: exposition*
@@ -983,8 +953,6 @@ ______________________________________________________________________
 - **Artifact & canvas outputs:** When the chatbot generates structured artifacts (code, documents,
   plans), these must be presented in a dedicated artifact/canvas panel, clearly distinguished from
   the conversational flow, and exportable with provenance metadata.
-
-______________________________________________________________________
 
 ## GenAI Cost Management & FinOps
 
@@ -1148,8 +1116,6 @@ over uninstrumented ones regardless of absolute spend.
     review as part of the TADA gate. Until this threshold is formally set, the default is 5k€/month
     per use case. The materiality threshold and its rationale must be documented in the FinOps
     governance charter.
-
-______________________________________________________________________
 
 # References
 
