@@ -67,7 +67,7 @@ ease of reference, we associate to each principle = (topic × phase) a unique id
 **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:**
 experiment, **B:** MVP or **C:** scale phase.
 
-# Experiment
+## Experiment
 
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
 - **Desired outcome:**
@@ -76,7 +76,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Access to demo/beta tester
   - Documentation of setup, used data assets and code to reproduce the experiment
 
-# MVP
+## MVP
 
 - **Purpose:** 1st release in production with distinct teams for build and maintenance
 - **Desired outcome:**
@@ -88,7 +88,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Basic monitoring (model and app)
   - Distinct dev vs prod environments deployed with DevOps best practices
 
-# Scale
+## Scale
 
 - **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy, and
   maintenance
@@ -127,7 +127,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
 ______________________________________________________________________
 
-# `AI-GUI-03` Agent and Orchestration Framework
+## `AI-GUI-03` Agent and Orchestration Framework
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
@@ -248,7 +248,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-04` Model Origin
+## `AI-GUI-04` Model Origin
 
 *Capabilities: LLM model garden, genAI XP, responsible AI*
 
@@ -267,7 +267,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-05` Prompt Engineering
+## `AI-GUI-05` Prompt Engineering
 
 *Capabilities: LLM, model versioning*
 
@@ -315,7 +315,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-06` Training & Fine-Tuning
+## `AI-GUI-06` Training & Fine-Tuning
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
@@ -360,7 +360,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-07` Agents
+## `AI-GUI-07` Agents
 
 *Capabilities: agent management*
 
@@ -437,7 +437,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-08` Evaluation
+## `AI-GUI-08` Evaluation
 
 *Capabilities: model monitoring*
 
@@ -479,7 +479,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-31` Knowledge & Retrieval
+## `AI-GUI-31` Knowledge & Retrieval
 
 *Capabilities: KB/RAG, vector database, genAI XP*
 
@@ -527,7 +527,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# `AI-GUI-32` AI Observability & Feedback Loop
+## `AI-GUI-32` AI Observability & Feedback Loop
 
 *Capabilities: model monitoring, observability*
 
@@ -570,7 +570,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# Security
+## Security
 
 The DICP framework — **Disponibilité (Availability), Intégrité (Integrity), Confidentialité
 (Confidentiality), Preuve (Traceability)** — is the information security classification framework
@@ -579,7 +579,7 @@ tensions absent from classical information systems: availability becomes qualita
 cannot always be verified by checksum, confidentiality risks may be inherent to the model itself,
 and proof of a decision requires archiving the full execution context.
 
-# AI Availability
+### `AI-GUI-33` AI Availability
 
 *Capabilities: model monitoring, orchestration*
 
@@ -613,7 +613,7 @@ and proof of a decision requires archiving the full execution context.
 
 ______________________________________________________________________
 
-# AI Integrity
+### `AI-GUI-34` AI Integrity
 
 *Capabilities: model versioning, model repository, responsible AI*
 
@@ -646,7 +646,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# AI Confidentiality
+### `AI-GUI-35` AI Confidentiality
 
 *Capabilities: responsible AI, genAI XP*
 
@@ -684,7 +684,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# AI Traceability
+### `AI-GUI-36` AI Traceability
 
 *Capabilities: model monitoring, observability*
 
@@ -724,9 +724,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# User Experience & Documentation
-
-# Chatbot Interfaces
+## User Experience & Documentation
 
 *Capabilities: exposition*
 
@@ -764,7 +762,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-# GenAI Cost Management & FinOps
+## GenAI Cost Management & FinOps
 
 *Capabilities: model monitoring, observability, orchestration*
 
