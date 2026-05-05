@@ -7,6 +7,8 @@ tags: [DIT, AI, ML, GenAI, Engineering, Standards]
 level: 1
 audience: [DIT]
 doc-type: internal
+hide:
+  - navigation
 ---
 
 > ⚠️ This document is a work in progress.
