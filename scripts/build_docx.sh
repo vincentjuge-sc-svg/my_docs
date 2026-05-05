@@ -6,7 +6,8 @@
 #   2. python  — post-processes the docx to apply the AL colour theme on all tables
 #
 # Usage:
-#   ./scripts/build_docx.sh INPUT.md OUTPUT.docx
+#   ./scripts/build_docx.sh INPUT.md [OUTPUT.docx]
+#   (OUTPUT defaults to INPUT with .docx extension, same directory)
 #
 # Environment overrides (all optional):
 #   REFERENCE_DOC   pandoc reference template  (default: template.docx)
@@ -28,13 +29,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-if [[ $# -lt 2 ]]; then
-  echo "Usage: $0 INPUT.md OUTPUT.docx" >&2
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 INPUT.md [OUTPUT.docx]" >&2
   exit 1
 fi
 
 INPUT="$1"
-OUTPUT="$2"
+OUTPUT="${2:-${INPUT%.*}.docx}"
 
 REFERENCE_DOC="${REFERENCE_DOC:-$REPO_ROOT/template.docx}"
 LUA_FILTER="${LUA_FILTER:-$SCRIPT_DIR/table_style.lua}"
