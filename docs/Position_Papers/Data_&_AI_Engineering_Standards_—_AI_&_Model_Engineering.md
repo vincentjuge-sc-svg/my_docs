@@ -918,7 +918,7 @@ and proof of a decision requires archiving the full execution context.
   document the risk classification, required conformity assessment, and technical controls in place
   for each of the DICP criteria.
 
-## User Experience & Documentation
+## `AI-GUI-29` User Experience & Documentation
 
 *Capabilities: exposition*
 
@@ -954,7 +954,7 @@ and proof of a decision requires archiving the full execution context.
   plans), these must be presented in a dedicated artifact/canvas panel, clearly distinguished from
   the conversational flow, and exportable with provenance metadata.
 
-## GenAI Cost Management & FinOps
+## `AI-GUI-37` GenAI Cost Management & FinOps
 
 *Capabilities: model monitoring, observability, orchestration*
 
