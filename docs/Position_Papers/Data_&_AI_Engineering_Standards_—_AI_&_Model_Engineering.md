@@ -1,6 +1,13 @@
-______________________________________________________________________
-
-## title: DIT-GUXXX - GenAI Engineering Standards description: AI & Model Engineering Standards for ML and Generative AI projects author: D&IT date: 2026-04 tags: [DIT, AI, ML, GenAI, Engineering, Standards] level: 1 audience: [DIT] doc-type: internal
+---
+title: DIT-GUXXX - GenAI Engineering Standards
+description: AI & Model Engineering Standards for ML and Generative AI projects
+author: D&IT
+date: 2026-04
+tags: [DIT, AI, ML, GenAI, Engineering, Standards]
+level: 1
+audience: [DIT]
+doc-type: internal
+---
 
 > ⚠️ This document is a work in progress.
 
