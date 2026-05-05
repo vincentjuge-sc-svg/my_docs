@@ -481,6 +481,8 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: KB/RAG, data governance, responsible AI*
 
+![](images/knowledge_source_readiness.png)
+
 > **Positioning:** This section must be satisfied before any knowledge source is ingested into a RAG
 > pipeline (AI-GUI-31). It defines the data maturity prerequisites that determine whether a source
 > is eligible for ingestion at each project phase.
