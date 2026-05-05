@@ -646,6 +646,42 @@ ______________________________________________________________________
   documents the user is authorized to access.
 - **Semantic cache:** For high-traffic deployments, a semantic cache must be implemented to return
   stored responses for semantically equivalent queries, reducing latency and token costs.
+- **ACL propagation chain:** The end-to-end ACL enforcement chain must be explicitly designed,
+  documented, and tested before production release:
+  1. **Source capture:** at ingestion, the pipeline queries the source system's permission API and
+     encodes the ACL snapshot on each chunk (as defined in AI-GUI-30B).
+  1. **Storage:** the vector store must support metadata filtering on ACL fields. The chosen store
+     must be validated for its ability to enforce principal-based pre-filtering at query time
+     (verifying both correctness and query-time performance impact).
+  1. **Query-time enforcement:** when a user query is issued, the retrieval layer must inject the
+     calling user's resolved identity and group memberships as a mandatory pre-filter before vector
+     similarity search. Post-generation filtering is **not** a valid substitute — a document must
+     never enter the LLM context if the user is not authorized to access it.
+  1. **Permission change propagation:** a delta synchronization job must detect ACL changes in the
+     source (permission additions and removals) and update the corresponding chunks in the index
+     within the synchronization window defined in AI-GUI-30B. Documents whose permissions have been
+     tightened must be updated **before** the next query cycle; documents whose permissions have
+     been broadened may be updated within the standard sync window.
+  1. **Document deletion propagation:** when a document is deleted or retracted in the source, all
+     derived chunks must be removed from the index within one synchronization cycle. Orphaned chunks
+     from deleted documents constitute both a data quality and a confidentiality risk.
+- **Partial access behavior:** The behavior of the RAG system when the most relevant chunks are
+  outside the user's access scope must be explicitly defined and tested:
+  - **Transparent silence:** the system responds based solely on accessible chunks, without
+    disclosing the existence of inaccessible content. Suitable for most internal use cases.
+  - **Informed silence:** the system indicates that relevant information exists but is not
+    accessible to the user, and provides a path to request access. Suitable where awareness of
+    restricted content is operationally important.
+  - The chosen behavior must be documented in the system's data protection impact assessment (DPIA)
+    and validated with the data domain owner.
+- **Metadata taxonomy governance:** The metadata vocabulary used for filtering (document type,
+  domain, confidentiality level) must be governed as a shared artifact:
+  - Controlled vocabularies must be stored in a version-controlled schema registry, not hardcoded in
+    pipeline configuration.
+  - Changes to controlled vocabularies (adding, renaming, or deprecating values) must go through a
+    change review, as they may require re-tagging existing chunks.
+  - Each vocabulary value must have a documented definition and an owner. Ambiguous or overlapping
+    values produce inconsistent tagging and degrade filter precision.
 
 **`AI-GUI-31C`** — Scale
 
@@ -658,6 +694,16 @@ ______________________________________________________________________
 - **Multi-vector & multi-index strategies:** For heterogeneous corpora, specialized indexes (by
   document type, language, or domain) with an intelligent router must be preferred over a single
   monolithic index.
+- **Retrieval fairness audit:** At scale, access-controlled retrieval can produce systematically
+  unequal information access across user groups, not due to intentional design but due to ACL
+  distribution imbalances in the corpus. A periodic retrieval fairness audit must assess whether
+  certain user populations (by role, geography, or organizational unit) are structurally
+  disadvantaged by corpus coverage gaps or ACL clustering. Findings must be reported to the data
+  governance team.
+- **Cross-index consistency:** When multi-index strategies are deployed (AI-GUI-31C), ACL
+  enforcement must be consistent across all indexes. A query router that bypasses ACL filtering for
+  a subset of indexes constitutes a confidentiality breach. ACL enforcement must be implemented at
+  the router level, not assumed to be enforced independently by each index.
 
 ______________________________________________________________________
 
@@ -792,6 +838,30 @@ ______________________________________________________________________
 - **Prompt confidentiality:** System prompts must be treated as confidential artifacts. They must
   not be logged in plain text in shared observability tools, and access must be restricted to
   authorized team members.
+- **Automated document classification pipeline:** When source documents do not carry a reliable
+  confidentiality classification, an automated classification pipeline must be designed and
+  validated before ingestion:
+  - **Classifier approach:** a purpose-trained classifier (fine-tuned on the Group's classification
+    taxonomy) is preferred over prompting a general-purpose LLM for classification, due to
+    consistency, auditability, and cost. Where an LLM is used, the prompt and scoring rubric must be
+    versioned and validated against a labeled sample.
+  - **Confidence threshold:** the classifier must output a confidence score. Documents below a
+    configurable confidence threshold (default: 0.85) must not be automatically classified. They
+    must be routed to one of the following: (a) assigned the conservative default defined in
+    AI-GUI-30A, (b) queued for manual review, or (c) rejected from ingestion with a structured log
+    entry. The chosen fallback behavior must be documented.
+  - **Human-in-the-loop validation:** before production, the classifier must be validated on a
+    labeled holdout sample drawn from the actual target corpus (not a generic benchmark). Precision
+    and recall must be reported per classification level. False negatives (content classified at a
+    lower sensitivity than warranted) are the critical failure mode and must be tracked separately.
+  - **Classification audit trail:** every automated classification decision must be logged with:
+    document identifier, assigned label, confidence score, classifier version, and timestamp. This
+    log must be queryable to support periodic accuracy reviews and to investigate misclassification
+    incidents.
+  - **Periodic re-validation:** the classifier must be re-evaluated against a refreshed labeled
+    sample at least annually, or whenever the corpus distribution shifts significantly (see
+    AI-GUI-30C corpus drift detection). Accuracy degradation above a defined threshold must trigger
+    retraining before the next ingestion cycle.
 
 **`AI-GUI-35B`** — MVP
 
@@ -805,6 +875,19 @@ ______________________________________________________________________
 - **Prompt injection defense:** Systems must implement input sanitization and prompt injection
   detection to prevent users from extracting system prompts or overriding model instructions via
   crafted inputs.
+- **Confidentiality-aware retrieval testing:** Before MVP release, the ACL enforcement chain (as
+  defined in AI-GUI-31B) must be validated through structured access control testing:
+  - **Positive tests:** users with legitimate access must successfully retrieve authorized content.
+  - **Negative tests:** users without access must receive no content derived from restricted
+    documents, including in indirect form (e.g., a summary that paraphrases restricted content
+    without attribution).
+  - **Permission boundary tests:** users at the edge of a permission group (e.g., a user who was
+    recently removed from an access group) must be tested to verify that ACL synchronization has
+    taken effect within the defined window.
+  - **Cross-tenant isolation tests:** in multi-tenant deployments, queries from one tenant must
+    return no content belonging to another tenant, even for semantically similar queries.
+  - Test results must be documented and retained as part of the security validation evidence
+    required for the TADA gate.
 
 **`AI-GUI-35C`** — Scale
 
