@@ -122,9 +122,6 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ![GenAI Patterns Map](./schemas/ai_app_patterns_map_1.drawio.png)
 
-Air Liquide data practitioners who need to work with Air Liquide data must do so using
-Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
-
 ______________________________________________________________________
 
 ## `AI-GUI-03` Agent and Orchestration Framework
@@ -134,9 +131,8 @@ ______________________________________________________________________
 **`AI-GUI-03A`** — Experiment
 
 - **Standard framework:** Rely on an established orchestration framework suited to the use case
-  type:
+  type.
 
-  - Classical ML pipelines: scikit-learn pipelines, Kedro, Metaflow
   - GenAI / agentic workflows: ADK (Agent Development Kit), LangGraph, LlamaIndex
   - The choice must be justified; avoid custom orchestration logic that reinvents existing
     primitives.
@@ -161,6 +157,8 @@ ______________________________________________________________________
     requires distinct domain expertise, parallel workstreams, or horizontal scaling of reasoning.
     The coordination topology (supervisor, peer-to-peer handoff, blackboard) must be explicitly
     documented.
+
+![Orchestration patterns](./images/orchestration_patterns.png)
 
 - **Tool use policy:** The set of tools accessible to an agent must be explicitly defined at design
   time and never inherited implicitly from the framework defaults:
