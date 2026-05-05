@@ -1,13 +1,6 @@
----
-title: DIT-GUXXX - GenAI Engineering Standards
-description: AI & Model Engineering Standards for ML and Generative AI projects
-author: D&IT
-date: 2026-04
-tags: [DIT, AI, ML, GenAI, Engineering, Standards]
-level: 1
-audience: [DIT]
-doc-type: internal
----
+______________________________________________________________________
+
+## title: DIT-GUXXX - GenAI Engineering Standards description: AI & Model Engineering Standards for ML and Generative AI projects author: D&IT date: 2026-04 tags: [DIT, AI, ML, GenAI, Engineering, Standards] level: 1 audience: [DIT] doc-type: internal
 
 > ⚠️ This document is a work in progress.
 
@@ -488,6 +481,135 @@ ______________________________________________________________________
 - **Continuous evaluation pipeline:** Automated evaluation runs must be triggered on every model or
   prompt update, comparing the new version against the previous baseline on a held-out golden
   dataset. Regressions must block deployment.
+
+______________________________________________________________________
+
+## `AI-GUI-30` Knowledge Source Readiness
+
+*Capabilities: KB/RAG, data governance, responsible AI*
+
+> **Positioning:** This section must be satisfied before any knowledge source is ingested into a RAG
+> pipeline (AI-GUI-31). It defines the data maturity prerequisites that determine whether a source
+> is eligible for ingestion at each project phase.
+
+______________________________________________________________________
+
+**`AI-GUI-30A`** — Experiment
+
+- **Source qualification:** Before ingesting any document corpus into a RAG pipeline, each source
+  system must be assessed against the following minimum eligibility criteria:
+
+  - **Programmatic accessibility:** the source must expose a stable, authenticated API or connector
+    (e.g., SharePoint Graph API, Confluence REST API, GCS bucket with IAM) that can be queried
+    incrementally. Sources accessible only via manual export or scraping are ineligible for
+    production ingestion.
+  - **Ownership:** an identified data domain owner must be on record for each source. Ownerless
+    sources must not be ingested; their inclusion must be escalated to the data governance team.
+  - **Canonical source identification:** when the same document exists in multiple systems or
+    versions, the authoritative source must be designated. Ingesting multiple versions of the same
+    content without deduplication produces contradictory knowledge and degrades RAG accuracy.
+  - **Language coverage:** the languages present in the corpus must be inventoried and documented.
+    Multilingual corpora require per-language embedding strategies and chunking validation; a
+    single-language assumption must be explicitly justified.
+
+- **Metadata baseline assessment:** At the experiment phase, assess what metadata is natively
+  present in the source. For each candidate source, document:
+
+  - Which fields are **systematically populated** (reliable for filtering) vs. **sporadically
+    populated** (unreliable) vs. **absent** (must be inferred or rejected).
+  - The **coverage rate** of each metadata field across the corpus (e.g., "confidentiality level is
+    populated on 40% of documents").
+  - The **inference strategy** for missing fields: automatic extraction (NLP, rule-based), default
+    value assignment, or rejection from the index. The chosen strategy must be documented and its
+    accuracy validated on a sample before ingestion.
+
+- **Confidentiality baseline:** Every source corpus must be assigned a **default confidentiality
+  level** applied to any document whose classification cannot be reliably determined. The default
+  must be conservative (at minimum `internal`; `restricted` where the corpus is known to contain
+  sensitive content). This default must be validated by the data domain owner before ingestion
+  begins. **`AI-GUI-30B`** — MVP
+
+- **Mandatory metadata schema:** All documents ingested into a production knowledge base must carry
+  the following metadata fields, either natively extracted or enriched during the ingestion
+  pipeline. Missing mandatory fields must block ingestion with a structured error; they must never
+  be silently defaulted without logging:
+
+  | Field                   | Description                                                                                         | Source                                         |
+  | ----------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+  | `source_system`         | Identifier of the originating system (e.g., `sharepoint`, `confluence`)                             | Ingestion pipeline                             |
+  | `document_id`           | Stable, unique identifier in the source system                                                      | Source system                                  |
+  | `document_type`         | Controlled vocabulary: `procedure`, `specification`, `contract`, `report`, `faq`, `policy`, `other` | Source metadata or classifier                  |
+  | `domain`                | Business or functional domain (e.g., `HSE`, `procurement`, `engineering`)                           | Source metadata or classifier                  |
+  | `language`              | ISO 639-1 language code (e.g., `en`, `fr`)                                                          | Detected or declared                           |
+  | `confidentiality_level` | Classification label: `public`, `internal`, `confidential`, `restricted`                            | Source metadata or classifier (see AI-GUI-35B) |
+  | `owner_id`              | Identifier of the responsible team or individual                                                    | Source metadata                                |
+  | `created_at`            | Document creation timestamp (ISO 8601)                                                              | Source system                                  |
+  | `last_modified_at`      | Last modification timestamp (ISO 8601)                                                              | Source system                                  |
+  | `valid_until`           | Expiry or scheduled review date, if applicable                                                      | Source metadata or governance policy           |
+  | `acl_ref`               | Reference to the ACL policy applicable to this document (see AI-GUI-30B ACL model)                  | Ingestion pipeline                             |
+
+- **ACL model at document level:** Before production ingestion, a formal ACL model must be defined
+  and documented for each source:
+
+  - **Permission representation:** ACLs must be represented as a list of `(principal, permission)`
+    pairs, where `principal` is a user identity, group, or role resolvable via the Group's identity
+    provider (e.g., Active Directory group DN, Google Workspace group email).
+  - **Inheritance model:** whether chunk-level ACLs are inherited from the parent document or can be
+    overridden at the chunk level must be explicitly documented. Inheritance is the default;
+    chunk-level overrides are permitted only when the source system supports section-level
+    permissions natively.
+  - **ACL snapshot at ingestion time:** the ACL state of each document must be captured and stored
+    alongside the chunk at ingestion time, not reconstructed at query time. This snapshot becomes
+    the enforcement reference until the next synchronization cycle.
+  - **Synchronization frequency:** the ACL synchronization interval must be defined per source and
+    proportional to the sensitivity of the data. For `restricted` sources, synchronization must
+    occur at least every 4 hours. For `confidential` sources, at least every 24 hours.
+
+- **Content freshness policy:** A freshness policy must be defined per document type and documented
+  before MVP release:
+
+  - Documents whose `last_modified_at` or `valid_until` fields indicate staleness must be flagged
+    and either re-ingested or removed from the index. Stale content must not be silently retained.
+  - **Freshness thresholds** (example; to be calibrated per domain): safety procedures → 90 days,
+    technical specifications → 180 days, general policies → 365 days.
+  - An automated staleness detection job must run on a defined schedule and produce a report
+    surfaced in the observability dashboard (see AI-GUI-32B).
+
+- **Deduplication policy:** The ingestion pipeline must implement document-level deduplication
+  before chunking:
+
+  - **Exact deduplication:** identical content hashes (SHA-256 of normalized text) must produce a
+    single indexed entry, regardless of how many source locations the document appears in.
+  - **Near-duplicate detection:** documents with cosine similarity above a configurable threshold
+    (default: 0.97 on document-level embeddings) must be flagged for human review before ingestion.
+    Automatic deduplication of near-duplicates is prohibited without human validation, as minor
+    differences may be intentional.
+  - The **canonical document** among duplicates must be designated (typically the most recently
+    modified version in the authoritative source) and its `document_id` recorded as the reference
+    for all derived chunks. **`AI-GUI-30C`** — Scale
+
+- **Source catalog:** At scale, all ingested sources must be registered in a central knowledge
+  source catalog (distinct from the vector index) tracking: source identifier, owner, ingestion
+  frequency, last successful sync timestamp, document count, ACL model type, confidentiality
+  distribution, and freshness SLA compliance rate. The catalog must be queryable and exposed to
+  platform and governance teams.
+
+- **Ingestion pipeline observability:** The ingestion pipeline must emit structured metrics to the
+  observability backend (see AI-GUI-32) including: documents processed / rejected / skipped per run,
+  metadata coverage rates per field, ACL sync lag per source, deduplication rate, and staleness flag
+  rate. Rejection rates above a configurable threshold must trigger automated alerts to the owning
+  team.
+
+- **Corpus drift detection:** As source corpora evolve, the distribution of document types,
+  languages, domains, and confidentiality levels may shift. At scale, automated corpus profiling
+  must detect significant distribution changes (e.g., a new document type appearing, a language
+  proportion shifting by more than 10%) and notify the RAG pipeline owner. Such shifts may require
+  re-evaluation of chunking strategy, embedding model, or retrieval configuration (see AI-GUI-31C).
+
+- **Source offboarding:** When a source system is decommissioned or a data domain is withdrawn from
+  the knowledge base, a formal offboarding procedure must be executed: all chunks derived from that
+  source must be deleted from the index, ACL references must be cleaned up, and the offboarding must
+  be logged in the source catalog with a timestamp and rationale.
 
 ______________________________________________________________________
 
