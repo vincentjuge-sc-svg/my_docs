@@ -122,8 +122,6 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ![GenAI Patterns Map](./schemas/ai_app_patterns_map_1.drawio.png)
 
-______________________________________________________________________
-
 ## `AI-GUI-03` Agent and Orchestration Framework
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
@@ -258,8 +256,6 @@ ______________________________________________________________________
     retroactive queryability.
   - Trace retention duration must align with the applicable compliance framework (see AI-GUI-36C).
 
-______________________________________________________________________
-
 ## `AI-GUI-04` Model Origin
 
 *Capabilities: LLM model garden, genAI XP, responsible AI*
@@ -276,8 +272,6 @@ ______________________________________________________________________
 - **Model access layer:** Never call model provider APIs directly from application code. All model
   calls must be routed through a unified access layer (e.g., Portkey, LiteLLM, or Vertex AI) to
   ensure consistent logging, rate limiting, and provider fallback.
-
-______________________________________________________________________
 
 ## `AI-GUI-05` Prompt Engineering
 
@@ -325,8 +319,6 @@ ______________________________________________________________________
 - **Multimodal inputs:** When handling non-text inputs (images, audio, documents), implement format
   validation, size limits, and content moderation before passing to the model.
 
-______________________________________________________________________
-
 ## `AI-GUI-06` Training & Fine-Tuning
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
@@ -369,8 +361,6 @@ ______________________________________________________________________
   receives traffic in read-only mode), A/B testing (controlled traffic split with statistical
   significance tracking), and canary rollout (gradual rollout with automated rollback on
   degradation).
-
-______________________________________________________________________
 
 ## `AI-GUI-07` Agents
 
@@ -447,8 +437,6 @@ ______________________________________________________________________
   Malicious instructions embedded in tool outputs (web pages, documents, API responses) must be
   detected and neutralized at the harness boundary, not delegated to the LLM's own judgment.
 
-______________________________________________________________________
-
 ## `AI-GUI-08` Evaluation
 
 *Capabilities: model monitoring*
@@ -489,7 +477,132 @@ ______________________________________________________________________
   prompt update, comparing the new version against the previous baseline on a held-out golden
   dataset. Regressions must block deployment.
 
-______________________________________________________________________
+## `AI-GUI-30` Knowledge Source Readiness
+
+*Capabilities: KB/RAG, data governance, responsible AI*
+
+![](images/knowledge_source_readiness.png)
+
+> **Positioning:** This section must be satisfied before any knowledge source is ingested into a RAG
+> pipeline (AI-GUI-31). It defines the data maturity prerequisites that determine whether a source
+> is eligible for ingestion at each project phase.
+
+**`AI-GUI-30A`** — Experiment
+
+- **Source qualification:** Before ingesting any document corpus into a RAG pipeline, each source
+  system must be assessed against the following minimum eligibility criteria:
+
+  - **Programmatic accessibility:** the source must expose a stable, authenticated API or connector
+    (e.g., SharePoint Graph API, Confluence REST API, GCS bucket with IAM) that can be queried
+    incrementally. Sources accessible only via manual export or scraping are ineligible for
+    production ingestion.
+  - **Ownership:** an identified data domain owner must be on record for each source. Ownerless
+    sources must not be ingested; their inclusion must be escalated to the data governance team.
+  - **Canonical source identification:** when the same document exists in multiple systems or
+    versions, the authoritative source must be designated. Ingesting multiple versions of the same
+    content without deduplication produces contradictory knowledge and degrades RAG accuracy.
+  - **Language coverage:** the languages present in the corpus must be inventoried and documented.
+    Multilingual corpora require per-language embedding strategies and chunking validation; a
+    single-language assumption must be explicitly justified.
+
+- **Metadata baseline assessment:** At the experiment phase, assess what metadata is natively
+  present in the source. For each candidate source, document:
+
+  - Which fields are **systematically populated** (reliable for filtering) vs. **sporadically
+    populated** (unreliable) vs. **absent** (must be inferred or rejected).
+  - The **coverage rate** of each metadata field across the corpus (e.g., "confidentiality level is
+    populated on 40% of documents").
+  - The **inference strategy** for missing fields: automatic extraction (NLP, rule-based), default
+    value assignment, or rejection from the index. The chosen strategy must be documented and its
+    accuracy validated on a sample before ingestion.
+
+- **Confidentiality baseline:** Every source corpus must be assigned a **default confidentiality
+  level** applied to any document whose classification cannot be reliably determined. The default
+  must be conservative (at minimum `internal`; `restricted` where the corpus is known to contain
+  sensitive content). This default must be validated by the data domain owner before ingestion
+  begins. **`AI-GUI-30B`** — MVP
+
+- **Mandatory metadata schema:** All documents ingested into a production knowledge base must carry
+  the following metadata fields, either natively extracted or enriched during the ingestion
+  pipeline. Missing mandatory fields must block ingestion with a structured error; they must never
+  be silently defaulted without logging:
+
+  | Field                   | Description                                                                                         | Source                                         |
+  | ----------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+  | `source_system`         | Identifier of the originating system (e.g., `sharepoint`, `confluence`)                             | Ingestion pipeline                             |
+  | `document_id`           | Stable, unique identifier in the source system                                                      | Source system                                  |
+  | `document_type`         | Controlled vocabulary: `procedure`, `specification`, `contract`, `report`, `faq`, `policy`, `other` | Source metadata or classifier                  |
+  | `domain`                | Business or functional domain (e.g., `HSE`, `procurement`, `engineering`)                           | Source metadata or classifier                  |
+  | `language`              | ISO 639-1 language code (e.g., `en`, `fr`)                                                          | Detected or declared                           |
+  | `confidentiality_level` | Classification label: `public`, `internal`, `confidential`, `restricted`                            | Source metadata or classifier (see AI-GUI-35B) |
+  | `owner_id`              | Identifier of the responsible team or individual                                                    | Source metadata                                |
+  | `created_at`            | Document creation timestamp (ISO 8601)                                                              | Source system                                  |
+  | `last_modified_at`      | Last modification timestamp (ISO 8601)                                                              | Source system                                  |
+  | `valid_until`           | Expiry or scheduled review date, if applicable                                                      | Source metadata or governance policy           |
+  | `acl_ref`               | Reference to the ACL policy applicable to this document (see AI-GUI-30B ACL model)                  | Ingestion pipeline                             |
+
+- **ACL model at document level:** Before production ingestion, a formal ACL model must be defined
+  and documented for each source:
+
+  - **Permission representation:** ACLs must be represented as a list of `(principal, permission)`
+    pairs, where `principal` is a user identity, group, or role resolvable via the Group's identity
+    provider (e.g., Active Directory group DN, Google Workspace group email).
+  - **Inheritance model:** whether chunk-level ACLs are inherited from the parent document or can be
+    overridden at the chunk level must be explicitly documented. Inheritance is the default;
+    chunk-level overrides are permitted only when the source system supports section-level
+    permissions natively.
+  - **ACL snapshot at ingestion time:** the ACL state of each document must be captured and stored
+    alongside the chunk at ingestion time, not reconstructed at query time. This snapshot becomes
+    the enforcement reference until the next synchronization cycle.
+  - **Synchronization frequency:** the ACL synchronization interval must be defined per source and
+    proportional to the sensitivity of the data. For `restricted` sources, synchronization must
+    occur at least every 4 hours. For `confidential` sources, at least every 24 hours.
+
+- **Content freshness policy:** A freshness policy must be defined per document type and documented
+  before MVP release:
+
+  - Documents whose `last_modified_at` or `valid_until` fields indicate staleness must be flagged
+    and either re-ingested or removed from the index. Stale content must not be silently retained.
+  - **Freshness thresholds** (example; to be calibrated per domain): safety procedures → 90 days,
+    technical specifications → 180 days, general policies → 365 days.
+  - An automated staleness detection job must run on a defined schedule and produce a report
+    surfaced in the observability dashboard (see AI-GUI-32B).
+
+- **Deduplication policy:** The ingestion pipeline must implement document-level deduplication
+  before chunking:
+
+  - **Exact deduplication:** identical content hashes (SHA-256 of normalized text) must produce a
+    single indexed entry, regardless of how many source locations the document appears in.
+  - **Near-duplicate detection:** documents with cosine similarity above a configurable threshold
+    (default: 0.97 on document-level embeddings) must be flagged for human review before ingestion.
+    Automatic deduplication of near-duplicates is prohibited without human validation, as minor
+    differences may be intentional.
+  - The **canonical document** among duplicates must be designated (typically the most recently
+    modified version in the authoritative source) and its `document_id` recorded as the reference
+    for all derived chunks. **`AI-GUI-30C`** — Scale
+
+- **Source catalog:** At scale, all ingested sources must be registered in a central knowledge
+  source catalog (distinct from the vector index) tracking: source identifier, owner, ingestion
+  frequency, last successful sync timestamp, document count, ACL model type, confidentiality
+  distribution, and freshness SLA compliance rate. The catalog must be queryable and exposed to
+  platform and governance teams.
+
+- **Ingestion pipeline observability:** The ingestion pipeline must emit structured metrics to the
+  observability backend (see AI-GUI-32) including: documents processed / rejected / skipped per run,
+  metadata coverage rates per field, ACL sync lag per source, deduplication rate, and staleness flag
+  rate. Rejection rates above a configurable threshold must trigger automated alerts to the owning
+  team.
+
+- **Corpus drift detection:** As source corpora evolve, the distribution of document types,
+  languages, domains, and confidentiality levels may shift. At scale, automated corpus profiling
+  must detect significant distribution changes (e.g., a new document type appearing, a language
+  proportion shifting by more than 10%) and notify the RAG pipeline owner. Such shifts may require
+  re-evaluation of chunking strategy, embedding model, or retrieval configuration (see AI-GUI-31C).
+
+- **Source offboarding:** When a source system is decommissioned or a data domain is withdrawn from
+  the knowledge base, a formal offboarding procedure must be executed: all chunks derived from that
+  source must be deleted from the index, ACL references must be cleaned up, and the offboarding must
+  be logged in the source catalog with a timestamp and rationale.
 
 ## `AI-GUI-31` Knowledge & Retrieval
 
@@ -524,6 +637,42 @@ ______________________________________________________________________
   documents the user is authorized to access.
 - **Semantic cache:** For high-traffic deployments, a semantic cache must be implemented to return
   stored responses for semantically equivalent queries, reducing latency and token costs.
+- **ACL propagation chain:** The end-to-end ACL enforcement chain must be explicitly designed,
+  documented, and tested before production release:
+  1. **Source capture:** at ingestion, the pipeline queries the source system's permission API and
+     encodes the ACL snapshot on each chunk (as defined in AI-GUI-30B).
+  1. **Storage:** the vector store must support metadata filtering on ACL fields. The chosen store
+     must be validated for its ability to enforce principal-based pre-filtering at query time
+     (verifying both correctness and query-time performance impact).
+  1. **Query-time enforcement:** when a user query is issued, the retrieval layer must inject the
+     calling user's resolved identity and group memberships as a mandatory pre-filter before vector
+     similarity search. Post-generation filtering is **not** a valid substitute — a document must
+     never enter the LLM context if the user is not authorized to access it.
+  1. **Permission change propagation:** a delta synchronization job must detect ACL changes in the
+     source (permission additions and removals) and update the corresponding chunks in the index
+     within the synchronization window defined in AI-GUI-30B. Documents whose permissions have been
+     tightened must be updated **before** the next query cycle; documents whose permissions have
+     been broadened may be updated within the standard sync window.
+  1. **Document deletion propagation:** when a document is deleted or retracted in the source, all
+     derived chunks must be removed from the index within one synchronization cycle. Orphaned chunks
+     from deleted documents constitute both a data quality and a confidentiality risk.
+- **Partial access behavior:** The behavior of the RAG system when the most relevant chunks are
+  outside the user's access scope must be explicitly defined and tested:
+  - **Transparent silence:** the system responds based solely on accessible chunks, without
+    disclosing the existence of inaccessible content. Suitable for most internal use cases.
+  - **Informed silence:** the system indicates that relevant information exists but is not
+    accessible to the user, and provides a path to request access. Suitable where awareness of
+    restricted content is operationally important.
+  - The chosen behavior must be documented in the system's data protection impact assessment (DPIA)
+    and validated with the data domain owner.
+- **Metadata taxonomy governance:** The metadata vocabulary used for filtering (document type,
+  domain, confidentiality level) must be governed as a shared artifact:
+  - Controlled vocabularies must be stored in a version-controlled schema registry, not hardcoded in
+    pipeline configuration.
+  - Changes to controlled vocabularies (adding, renaming, or deprecating values) must go through a
+    change review, as they may require re-tagging existing chunks.
+  - Each vocabulary value must have a documented definition and an owner. Ambiguous or overlapping
+    values produce inconsistent tagging and degrade filter precision.
 
 **`AI-GUI-31C`** — Scale
 
@@ -536,8 +685,16 @@ ______________________________________________________________________
 - **Multi-vector & multi-index strategies:** For heterogeneous corpora, specialized indexes (by
   document type, language, or domain) with an intelligent router must be preferred over a single
   monolithic index.
-
-______________________________________________________________________
+- **Retrieval fairness audit:** At scale, access-controlled retrieval can produce systematically
+  unequal information access across user groups, not due to intentional design but due to ACL
+  distribution imbalances in the corpus. A periodic retrieval fairness audit must assess whether
+  certain user populations (by role, geography, or organizational unit) are structurally
+  disadvantaged by corpus coverage gaps or ACL clustering. Findings must be reported to the data
+  governance team.
+- **Cross-index consistency:** When multi-index strategies are deployed (AI-GUI-31C), ACL
+  enforcement must be consistent across all indexes. A query router that bypasses ACL filtering for
+  a subset of indexes constitutes a confidentiality breach. ACL enforcement must be implemented at
+  the router level, not assumed to be enforced independently by each index.
 
 ## `AI-GUI-32` AI Observability & Feedback Loop
 
@@ -580,8 +737,6 @@ ______________________________________________________________________
   storage for the duration required by compliance obligations, with the model version, user identity
   (pseudonymized), and timestamp recorded for each entry.
 
-______________________________________________________________________
-
 ## Security
 
 The DICP framework — **Disponibilité (Availability), Intégrité (Integrity), Confidentialité
@@ -623,8 +778,6 @@ and proof of a decision requires archiving the full execution context.
   load-tested before scale rollout. Quota exhaustion scenarios must be covered by automated alerting
   and backpressure mechanisms.
 
-______________________________________________________________________
-
 ### `AI-GUI-34` AI Integrity
 
 *Capabilities: model versioning, model repository, responsible AI*
@@ -656,8 +809,6 @@ ______________________________________________________________________
   promotion stage (Staging → Production). Any hash mismatch must block deployment and trigger an
   incident.
 
-______________________________________________________________________
-
 ### `AI-GUI-35` AI Confidentiality
 
 *Capabilities: responsible AI, genAI XP*
@@ -670,6 +821,30 @@ ______________________________________________________________________
 - **Prompt confidentiality:** System prompts must be treated as confidential artifacts. They must
   not be logged in plain text in shared observability tools, and access must be restricted to
   authorized team members.
+- **Automated document classification pipeline:** When source documents do not carry a reliable
+  confidentiality classification, an automated classification pipeline must be designed and
+  validated before ingestion:
+  - **Classifier approach:** a purpose-trained classifier (fine-tuned on the Group's classification
+    taxonomy) is preferred over prompting a general-purpose LLM for classification, due to
+    consistency, auditability, and cost. Where an LLM is used, the prompt and scoring rubric must be
+    versioned and validated against a labeled sample.
+  - **Confidence threshold:** the classifier must output a confidence score. Documents below a
+    configurable confidence threshold (default: 0.85) must not be automatically classified. They
+    must be routed to one of the following: (a) assigned the conservative default defined in
+    AI-GUI-30A, (b) queued for manual review, or (c) rejected from ingestion with a structured log
+    entry. The chosen fallback behavior must be documented.
+  - **Human-in-the-loop validation:** before production, the classifier must be validated on a
+    labeled holdout sample drawn from the actual target corpus (not a generic benchmark). Precision
+    and recall must be reported per classification level. False negatives (content classified at a
+    lower sensitivity than warranted) are the critical failure mode and must be tracked separately.
+  - **Classification audit trail:** every automated classification decision must be logged with:
+    document identifier, assigned label, confidence score, classifier version, and timestamp. This
+    log must be queryable to support periodic accuracy reviews and to investigate misclassification
+    incidents.
+  - **Periodic re-validation:** the classifier must be re-evaluated against a refreshed labeled
+    sample at least annually, or whenever the corpus distribution shifts significantly (see
+    AI-GUI-30C corpus drift detection). Accuracy degradation above a defined threshold must trigger
+    retraining before the next ingestion cycle.
 
 **`AI-GUI-35B`** — MVP
 
@@ -683,6 +858,19 @@ ______________________________________________________________________
 - **Prompt injection defense:** Systems must implement input sanitization and prompt injection
   detection to prevent users from extracting system prompts or overriding model instructions via
   crafted inputs.
+- **Confidentiality-aware retrieval testing:** Before MVP release, the ACL enforcement chain (as
+  defined in AI-GUI-31B) must be validated through structured access control testing:
+  - **Positive tests:** users with legitimate access must successfully retrieve authorized content.
+  - **Negative tests:** users without access must receive no content derived from restricted
+    documents, including in indirect form (e.g., a summary that paraphrases restricted content
+    without attribution).
+  - **Permission boundary tests:** users at the edge of a permission group (e.g., a user who was
+    recently removed from an access group) must be tested to verify that ACL synchronization has
+    taken effect within the defined window.
+  - **Cross-tenant isolation tests:** in multi-tenant deployments, queries from one tenant must
+    return no content belonging to another tenant, even for semantically similar queries.
+  - Test results must be documented and retained as part of the security validation evidence
+    required for the TADA gate.
 
 **`AI-GUI-35C`** — Scale
 
@@ -693,8 +881,6 @@ ______________________________________________________________________
 - **Confidentiality-aware output routing:** If a response is derived from confidential or restricted
   data, the serving layer must tag the output with the corresponding confidentiality level and
   enforce downstream handling rules (see AI-GUI-29C High-Sensitivity Alerts).
-
-______________________________________________________________________
 
 ### `AI-GUI-36` AI Traceability
 
@@ -734,9 +920,7 @@ ______________________________________________________________________
   document the risk classification, required conformity assessment, and technical controls in place
   for each of the DICP criteria.
 
-______________________________________________________________________
-
-## User Experience & Documentation
+## `AI-GUI-29` User Experience & Documentation
 
 *Capabilities: exposition*
 
@@ -772,9 +956,7 @@ ______________________________________________________________________
   plans), these must be presented in a dedicated artifact/canvas panel, clearly distinguished from
   the conversational flow, and exportable with provenance metadata.
 
-______________________________________________________________________
-
-## GenAI Cost Management & FinOps
+## `AI-GUI-37` GenAI Cost Management & FinOps
 
 *Capabilities: model monitoring, observability, orchestration*
 
@@ -936,8 +1118,6 @@ over uninstrumented ones regardless of absolute spend.
     review as part of the TADA gate. Until this threshold is formally set, the default is 5k€/month
     per use case. The materiality threshold and its rationale must be documented in the FinOps
     governance charter.
-
-______________________________________________________________________
 
 # References
 
