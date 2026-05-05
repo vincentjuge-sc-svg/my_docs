@@ -9,7 +9,7 @@ audience: [DIT]
 doc-type: internal
 ---
 
-> **Note:** This document is a work in progress.
+> ⚠️ This document is a work in progress.
 
 # DIT-GUXXX - GenAI Engineering Standards
 
@@ -702,9 +702,9 @@ ______________________________________________________________________
   auditability: model name and version, prompt hash or version, temperature and sampling parameters,
   input token count, and timestamp (see AI-GUI-32A LLM tracing). Logging of raw inputs/outputs must
   comply with the applicable data confidentiality level.
-- **Non-determinism disclosure:** The non-deterministic nature of LLM outputs (at temperature
-  > 0. must be documented in the system's risk assessment. Where reproducibility is a compliance
-  >    requirement, temperature must be set to 0 and the random seed pinned.
+- **Non-determinism disclosure:** The non-deterministic nature of LLM outputs (at temperature 0)
+  must be documented in the system's risk assessment. Where reproducibility is a compliance
+  requirement, the temperature must be set to 0 and the random seed pinned.
 
 **`AI-GUI-36B`** — MVP
 
@@ -769,6 +769,171 @@ ______________________________________________________________________
 - **Artifact & canvas outputs:** When the chatbot generates structured artifacts (code, documents,
   plans), these must be presented in a dedicated artifact/canvas panel, clearly distinguished from
   the conversational flow, and exportable with provenance metadata.
+
+______________________________________________________________________
+
+#### GenAI Cost Management & FinOps
+
+*Capabilities: model monitoring, observability, orchestration*
+
+**`AI-GUI-37A`** — Experiment
+
+- **Per-use-case cost baseline:** From the first experiment, cost must be treated as a first-class
+  metric alongside performance and latency. Each use case must document:
+
+  - Estimated cost per token (input and output separately, based on the selected model's pricing
+    tier)
+  - Estimated cost per request (average and worst-case, accounting for context size and agentic
+    multi-step overhead)
+  - Projected monthly cost at target usage volume, used as a Go/NoGo input at the experiment gate
+  - Cost must be evaluated as a selection criterion, not as a post-hoc justification. For each
+    candidate model, a cost estimate must be produced as part of the selection analysis, enabling a
+    cost/quality trade-off comparison before the model is committed. Estimates must be updated
+    whenever the selected model or usage pattern changes.
+
+- **Model selection vs. cost arbitrage:** Model selection must explicitly weigh output quality
+  against cost based on the criticality of the use case:
+
+  - **High-criticality use cases** (automated decisions, financial outputs, safety-related content):
+    justify the use of a frontier model against a cost/quality benchmark.
+  - **Medium-criticality use cases** (internal productivity, summarization, classification): prefer
+    mid-tier models unless a benchmark demonstrates a meaningful quality gap.
+  - **Low-criticality use cases** (drafting aids, search enrichment): default to the smallest model
+    that meets the functional acceptance criteria.
+  - The chosen model tier and its cost/quality justification must be documented and revisited at
+    each phase transition.
+
+- **Model routing strategy:** Where a single workflow involves tasks of varying complexity, a
+  routing layer must be designed to assign each subtask to the appropriate model tier rather than
+  applying a single model uniformly.
+
+  - Routing decisions must be documented, including the classification logic (e.g., rule-based,
+    classifier, LLM-based meta-routing) and the model assigned to each task type.
+  - Orchestration tasks (planning, decomposition, judgment) and execution tasks (formatting,
+    extraction, classification) must be evaluated separately for model fit.
+  - The routing strategy must be revisited at each phase transition alongside the model tier
+    justification.
+
+> For instance, on the Anthropic's Claude class models, not all tasks warrant the same model
+> capability: and defaulting to the most powerful model universally is both economically inefficient
+> and architecturally unsound. A tiered selection framework aligns model cost with task complexity:
+>
+> - _Haiku_ covers high-volume, low-complexity operations (reformatting, spell-checking, data
+>   extraction, short summaries, classification, factual Q&A) where latency and unit cost matter
+>   most.
+> - _Sonnet_ handles the bulk of professional workloads (writing, analysis, coding, document
+>   processing, research, brainstorming) balancing capability and cost at scale.
+> - _Opus_ is reserved for tasks requiring deep reasoning, multi-step execution, or strategic
+>   judgment (in-depth analysis, complex code, long-horizon tasks, skill authoring) where output
+>   quality justifies premium cost.
+
+**`AI-GUI-37B`** — MVP
+
+FinOps intent: The controls in this section aim to optimise the value-to-cost ratio of GenAI
+workloads, not to minimise spend in isolation. Cost visibility, attribution, and review processes
+exist to inform investment decisions, not to restrict experimentation. Teams should be equipped to
+demonstrate value alongside cost, and governance gates should reward well-instrumented use cases
+over uninstrumented ones regardless of absolute spend.
+
+- **Response caching policy:** Production systems must implement a documented caching strategy to
+  reduce redundant model calls:
+
+  - **Exact cache:** deterministic responses to identical inputs (same prompt hash) must be served
+    from cache without a model call. Cache TTL must be defined based on data freshness requirements.
+  - **Semantic cache:** for high-traffic workloads, a semantic similarity cache (e.g., GPTCache,
+    Redis with vector similarity) must be evaluated and implemented where the hit rate justifies the
+    infrastructure overhead. Cache hit rate must be tracked as a KPI in the observability dashboard
+    (see AI-GUI-32B). Semantic cache must not be applied to high-criticality use cases (as defined
+    in AI-GUI-37A) where response accuracy is functionally binding. For these use cases, only exact
+    cache (prompt hash match) is permitted. Semantic cache eligibility must be documented in the use
+    case's caching policy.
+  - **Cache invalidation** rules must be explicitly defined; stale cache entries serving outdated
+    model outputs constitute a functional availability failure (see AI-GUI-33B).
+
+- **Token consumption alerts:** Automated alerts must be configured on token consumption metrics to
+  detect cost anomalies early:
+
+  - Alert when a single session exceeds a defined token budget (see `max_token_usage` in
+    AI-GUI-03B).
+  - Alert when daily or weekly cumulative token spend exceeds a defined threshold per application or
+    feature.
+  - Alert when average tokens-per-request increases by more than a configurable percentage relative
+    to the rolling baseline, which may indicate prompt bloat, context leakage, or agentic loop
+    regression.
+  - All alerts must be routed to the owning team and visible in the LLM-specific monitoring
+    dashboard (see AI-GUI-32B).
+
+- **Cost attribution tagging:** Every model call made in production must be tagged with structured
+  metadata enabling cost attribution:
+
+  - Mandatory tags: application name, feature name, environment (dev / staging / prod), user
+    identity (pseudonymized), and model version.
+  - Tags must be propagated to the observability backend and used to produce per-feature cost
+    breakdowns queryable by the owning team.
+
+**`AI-GUI-37C`** — Scale
+
+- **Provider-side prompt caching:** Where the model provider offers native prompt prefix caching
+  (e.g., Anthropic's cache_control feature), this must be evaluated and enabled for use cases with
+  large, stable system prompts or repeated context blocks. Provider-side caching reduces input token
+  cost without additional infrastructure overhead and must be the first caching lever evaluated
+  before semantic or exact caching layers.
+
+- **Agentic cost controls:** For agentic workloads where the number of model calls per user request
+  is variable and potentially unbounded, per-request cost estimation (as required in AI-GUI-37A)
+  must be supplemented by:
+
+  - A hard token budget enforced at the orchestration layer (see max_token_usage in
+    [AI-GUI-03B](#AI-GUI-03B)), after which the agent must surface a graceful failure rather than
+    continue consuming.
+  - Tracking of steps-per-session as a distinct KPI alongside token consumption, to detect loop
+    regressions independently of prompt length changes.
+
+- **Internal chargeback:** At scale, AI infrastructure costs must be allocated back to the consuming
+  teams and business units through a formal chargeback or showback mechanism:
+
+  - Cost data must be aggregated at the feature and team level using the attribution tags defined in
+    AI-GUI-37B.
+  - Monthly cost reports must be made available to each team, broken down by model, feature, and
+    environment.
+  - Chargeback rules (full allocation, showback-only, or shared-pool model) must be defined in
+    coordination with Finance and reviewed at least annually.
+  - Teams exceeding their allocated budget must trigger a cost review with the platform team before
+    scaling further.
+
+- **Cost optimization review:** Teams operating at scale must conduct a quarterly cost optimization
+  review covering:
+
+  - **Cache** hit rate and opportunities to expand caching coverage
+  - **Model downgrades:** re-evaluating whether a cheaper model now meets quality thresholds
+    following model capability improvements
+  - **Prompt compression:** auditing system prompt length and conversation history handling for
+    unnecessary token consumption
+  - **Batch inference:** evaluating whether latency-tolerant workloads can shift from real-time to
+    batch inference at a lower cost tier
+  - **Findings** and decisions must be documented and tracked in the team's technical backlog.
+  - **Value-to-cost ratio:** Each use case must document its current estimated business value (time
+    saved, error rate reduction, revenue attribution, or equivalent metric agreed at experiment
+    gate) alongside its cost, producing a cost-per-unit-of-value metric. Use cases where this ratio
+    has deteriorated since the previous review must be flagged for re-scoping or decommission.
+  - **Provider pricing review:** Model provider pricing must be verified against current published
+    rates at each quarterly review. Cost baselines and cost/quality justifications documented in
+    AI-GUI-37A must be updated if pricing has changed by more than a configurable threshold
+    (default: 15%) since the last review. Teams must not carry forward stale cost assumptions across
+    quarters.
+
+- **FinOps governance:** Platform-level FinOps governance must be established to maintain visibility
+  and control across all GenAI workloads:
+
+  - A central cost dashboard must aggregate spend by team, model provider, and application, updated
+    at least daily.
+  - Quota limits per team must be enforced at the model access layer (see AI-GUI-04A) to prevent
+    uncontrolled spend.
+  - Any new use case projecting a monthly AI infrastructure cost above [X]k€ (to be defined by
+    Finance and Platform in the TADA governance framework, reviewed annually) must include a FinOps
+    review as part of the TADA gate. Until this threshold is formally set, the default is 5k€/month
+    per use case. The materiality threshold and its rationale must be documented in the FinOps
+    governance charter.
 
 ______________________________________________________________________
 
