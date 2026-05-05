@@ -1,5 +1,5 @@
 ---
-title: DIT-GUXXX - Data & AI Engineering Standards — AI & Model Engineering
+title: DIT-GUXXX - GenAI Engineering Standards
 description: AI & Model Engineering Standards for ML and Generative AI projects
 author: D&IT
 date: 2026-04
@@ -11,11 +11,7 @@ doc-type: internal
 
 > ⚠️ This document is a work in progress.
 
-# DIT-GUXXX - GenAI Engineering Standards
-
-______________________________________________________________________
-
-## Perimeter
+# Perimeter
 
 With the acceleration of our digital transformation, establishing robust **AI & Model Engineering
 standards** is essential to ensure long-term maintainability and foster reuse across the Group. This
@@ -26,17 +22,17 @@ to projects run on the Unified Data Platform (UDP) and Generative AI (genAI) Pla
 
 This document can be typically used for:
 
-- Listing technical tasks to accomplish, and thus estimating cost of development
+- Listing technical tasks to accomplish, and thus estimating the cost of development
 - Checking a project has fulfilled all the AI-specific technical requirements in
   [preparation of a Technical and Architecture Design Authority (TADA)](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_UdqAx8N08JrrUIg6dO/ViewId_UdqAyjs4l1DPrYWBIA/DocumentId_VFSNKA11UjWHFGO1vn/VersionId_HEAD)
 - Sharing our best practices as part of the onboarding of a new AI team member
-- Converging our technical stack to our platforms standards
+- Converging our technical stack to our platform standards
 
 > For general software development best practices (code versioning, infrastructure, security, UX),
 > refer to the companion document:
 > [**Data & AI Engineering Standards — Development Best Practices**](./Data_&_AI_Engineering_Standards_%E2%80%94_Development_Best_Practices.md).
 
-## Platform capabilities
+# Platform capabilities
 
 According to principle
 [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD),
@@ -44,11 +40,7 @@ we attach to each standard the relevant platform capability enabled to ensure mo
 reusability. A capability is a building block of the technical solution. They are described in the
 following diagram:
 
-<div style="text-align: center;">
-
-<img height="1000" src="./schemas/data_ai_architecture_1.drawio.png" alt="overview"/>
-
-</div>
+![Platform capabilities](./schemas/data_ai_architecture_1.drawio.png)
 
 *Figure: capabilities of the Data & AI Platform*
 
@@ -63,19 +55,19 @@ following diagram:
   (SDLC) and Continuous Integration Continuous Deployment (CI/CD) — are extended to traditional and
   generative AI applications.
 
-## Project lifecycle
+# Project lifecycle
 
 We will distinguish standards depending on the development phase. As a reminder, we describe below
 the 3 phases an AI project goes through with Go/NoGo gate:
 
-<img src="./images/image3.png" alt="overview" height="400">
+![Project Lifecycle](./images/image3.png)
 
 We provide them for each topic at each phase. They must be understood as minimal requirements. For
 ease of reference, we associate to each principle = (topic × phase) a unique identifier
 **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:**
 experiment, **B:** MVP or **C:** scale phase.
 
-**Experiment**
+# Experiment
 
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
 - **Desired outcome:**
@@ -84,7 +76,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Access to demo/beta tester
   - Documentation of setup, used data assets and code to reproduce the experiment
 
-**MVP**
+# MVP
 
 - **Purpose:** 1st release in production with distinct teams for build and maintenance
 - **Desired outcome:**
@@ -96,7 +88,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Basic monitoring (model and app)
   - Distinct dev vs prod environments deployed with DevOps best practices
 
-**Scale**
+# Scale
 
 - **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy, and
   maintenance
@@ -105,7 +97,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Disaster recovery
   - Full DevOps/MLOps automation
 
-## Standards
+# Standards and Patterns
 
 The standards outlined below are an application of core principles found in the
 [bluebook principles](https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo?filters=%5B%7B%22column%22:%22V3kjvlGsiyk0q1L48w%22,%22value%22:%5B%22V3kj6hx5Wz72UAlBSa%22%5D,%22operator%22:%22IN%22%7D%5D&searchInAttachments=true),
@@ -135,7 +127,7 @@ Group-approved tooling. Whenever such tooling exists, we mention it explicitly.
 
 ______________________________________________________________________
 
-#### Agent and Orchestration Framework
+# `AI-GUI-03` Agent and Orchestration Framework
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
@@ -256,7 +248,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Model Origin
+# `AI-GUI-04` Model Origin
 
 *Capabilities: LLM model garden, genAI XP, responsible AI*
 
@@ -275,7 +267,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Prompt Engineering
+# `AI-GUI-05` Prompt Engineering
 
 *Capabilities: LLM, model versioning*
 
@@ -323,7 +315,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Training & Fine-Tuning
+# `AI-GUI-06` Training & Fine-Tuning
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
@@ -368,7 +360,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Agents
+# `AI-GUI-07` Agents
 
 *Capabilities: agent management*
 
@@ -445,7 +437,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Evaluation
+# `AI-GUI-08` Evaluation
 
 *Capabilities: model monitoring*
 
@@ -487,7 +479,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### Knowledge & Retrieval
+# `AI-GUI-31` Knowledge & Retrieval
 
 *Capabilities: KB/RAG, vector database, genAI XP*
 
@@ -535,7 +527,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### AI Observability & Feedback Loop
+# `AI-GUI-32` AI Observability & Feedback Loop
 
 *Capabilities: model monitoring, observability*
 
@@ -578,7 +570,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-### Security
+# Security
 
 The DICP framework — **Disponibilité (Availability), Intégrité (Integrity), Confidentialité
 (Confidentiality), Preuve (Traceability)** — is the information security classification framework
@@ -587,7 +579,7 @@ tensions absent from classical information systems: availability becomes qualita
 cannot always be verified by checksum, confidentiality risks may be inherent to the model itself,
 and proof of a decision requires archiving the full execution context.
 
-#### AI Availability
+# AI Availability
 
 *Capabilities: model monitoring, orchestration*
 
@@ -621,7 +613,7 @@ and proof of a decision requires archiving the full execution context.
 
 ______________________________________________________________________
 
-#### AI Integrity
+# AI Integrity
 
 *Capabilities: model versioning, model repository, responsible AI*
 
@@ -654,7 +646,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### AI Confidentiality
+# AI Confidentiality
 
 *Capabilities: responsible AI, genAI XP*
 
@@ -692,7 +684,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### AI Traceability
+# AI Traceability
 
 *Capabilities: model monitoring, observability*
 
@@ -732,9 +724,9 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-### User Experience & Documentation
+# User Experience & Documentation
 
-#### Chatbot Interfaces
+# Chatbot Interfaces
 
 *Capabilities: exposition*
 
@@ -772,7 +764,7 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-#### GenAI Cost Management & FinOps
+# GenAI Cost Management & FinOps
 
 *Capabilities: model monitoring, observability, orchestration*
 
@@ -937,7 +929,7 @@ over uninstrumented ones regardless of absolute spend.
 
 ______________________________________________________________________
 
-## References
+# References
 
 - GIO tech guides:
   [[https://tech-guides.apps.airliquide.com/]{.underline}](https://tech-guides.apps.airliquide.com/)
