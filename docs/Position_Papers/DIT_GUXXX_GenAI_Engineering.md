@@ -7,6 +7,8 @@ tags: [DIT, AI, ML, GenAI, Engineering, Standards]
 level: 1
 audience: [DIT]
 doc-type: internal
+hide:
+  - navigation
 ---
 
 > ⚠️ This document is a work in progress.
@@ -30,7 +32,7 @@ This document can be typically used for:
 
 > For general software development best practices (code versioning, infrastructure, security, UX),
 > refer to the companion document:
-> [**Data & AI Engineering Standards — Development Best Practices**](./Data_&_AI_Engineering_Standards_%E2%80%94_Development_Best_Practices.md).
+> [**Data & AI Engineering Standards - Development Best Practices**](./Data_&_AI_Engineering_Standards_%E2%80%94_Development_Best_Practices.md).
 
 ## Platform capabilities
 
@@ -51,8 +53,8 @@ following diagram:
 - **genAI:** capabilities split between workplace empowered tools (e.g. self-service agents such as
   Gemini chatbot or NotebookLM) and self-managed genAI products (e.g. Buying or ALign chatbots).
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best
-  practices encountered in software and data engineering — such as Software Development LifeCycle
-  (SDLC) and Continuous Integration Continuous Deployment (CI/CD) — are extended to traditional and
+  practices encountered in software and data engineering - such as Software Development LifeCycle
+  (SDLC) and Continuous Integration Continuous Deployment (CI/CD) - are extended to traditional and
   generative AI applications.
 
 ## Project lifecycle
@@ -126,7 +128,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
-**`AI-GUI-03A`** — Experiment
+**`AI-GUI-03A`** - Experiment
 
 - **Standard framework:** Rely on an established orchestration framework suited to the use case
   type.
@@ -170,7 +172,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   - Any extension of an agent's tool set after initial design must go through a change review and be
     reflected in the documented capability inventory.
 
-**`AI-GUI-03B`** — MVP
+**`AI-GUI-03B`** - MVP
 
 - **Basic guardrails:** Guardrails are set up to prevent misuse of the application. At minimum:
 
@@ -197,8 +199,8 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **Autonomy limits and human-in-the-loop (HITL):** The orchestration framework must enforce
   explicit autonomy limits independently of the agent's own confidence or reasoning:
 
-  - **Critical operation gates:** operations classified as critical — including data deletion,
-    significant financial transactions, or privilege escalation — must trigger a mandatory human
+  - **Critical operation gates:** operations classified as critical - including data deletion,
+    significant financial transactions, or privilege escalation - must trigger a mandatory human
     authorization step hardcoded at the orchestration layer. The agent's internal confidence score
     is not a valid substitute for explicit human approval, regardless of its magnitude.
   - **HITL checkpoints:** the framework must support configurable pause-and-confirm checkpoints
@@ -215,14 +217,14 @@ The diagram below represents the GenAI pattern map that these standards are desi
   - `max_cost`: estimated cost ceiling; the framework must terminate the session and emit a
     structured alert when this threshold is approached or reached.
   - Budget exhaustion must result in a graceful halt with a structured summary of the session state
-    — partial or hallucinated completions presented as final outputs are prohibited.
+    - partial or hallucinated completions presented as final outputs are prohibited.
 
 - **End-to-end trace emission:** From MVP onward, each orchestration step must emit a structured
   trace event capturing: step type (model call, tool call, routing decision, HITL checkpoint),
   input/output payload hash, latency, token usage, and cost contribution. Traces must be correlated
   by a session ID to allow end-to-end reconstruction of the agent's decision path (see AI-GUI-32B).
 
-**`AI-GUI-03C`** — Scale
+**`AI-GUI-03C`** - Scale
 
 - **Compatibility with observability:** Framework must be natively compatible with or instrumented
   for:
@@ -247,8 +249,8 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **Decision traceability and audit:** At scale, the orchestration layer must guarantee end-to-end
   decision traceability across the full agent lifecycle:
 
-  - Every agent action — tool invocation, sub-agent delegation, routing decision, HITL trigger, and
-    session termination — must be recorded in an immutable, append-only trace store with a causal
+  - Every agent action - tool invocation, sub-agent delegation, routing decision, HITL trigger, and
+    session termination - must be recorded in an immutable, append-only trace store with a causal
     link to the initiating user request.
   - Traces must be queryable by session ID, user identity (pseudonymized), agent type, and time
     range to support incident investigation and compliance audit.
@@ -260,7 +262,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: LLM model garden, genAI XP, responsible AI*
 
-**`AI-GUI-04A`** — Experiment
+**`AI-GUI-04A`** - Experiment
 
 - **Google first:** You should first assess Google models (Gemini, Gemma) from Vertex AI as a
   baseline. Alternative models (e.g., Bedrock, Anthropic, Qwen, Mistral) may only be considered if a
@@ -272,12 +274,19 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **Model access layer:** Never call model provider APIs directly from application code. All model
   calls must be routed through a unified access layer (e.g., Portkey, LiteLLM, or Vertex AI) to
   ensure consistent logging, rate limiting, and provider fallback.
+- **EU AI Act pre-screening:** Before selecting a model and committing to a use case, the team must
+  conduct an initial EU AI Act risk classification. Use cases falling into the high-risk category
+  (as defined in Annex III of the EU AI Act - including systems used in employment decisions,
+  critical infrastructure, education, safety components) must be flagged before the experiment gate
+  and follow the additional requirements defined in AI-GUI-38. Use cases involving unacceptable risk
+  practices (social scoring, real-time biometric surveillance in public spaces, subliminal
+  manipulation) are prohibited and must not proceed.
 
 ### `AI-GUI-05` Prompt Engineering
 
 *Capabilities: LLM, model versioning*
 
-**`AI-GUI-05A`** — Experiment
+**`AI-GUI-05A`** - Experiment
 
 - **System vs user prompt:** System and user prompts must be separated and logged. Adhere to model
   provider best practices for optimal performance. System prompts must comply with
@@ -293,20 +302,20 @@ The diagram below represents the GenAI pattern map that these standards are desi
   - Define the expected schema using a typed contract (e.g., Pydantic model) that is shared between
     the prompt definition and the downstream consumer.
 
-**`AI-GUI-05B`** — MVP
+**`AI-GUI-05B`** - MVP
 
 - **Versioned system prompt:** System prompts must be treated as a first-class model artifact:
   stored in the code repository, versioned with semantic tags, and any change logged with its
   rationale. Prompt management tooling (e.g., LangSmith, PromptLayer, or equivalent) is recommended.
 - **Memory strategy:** The conversation memory architecture must be explicitly chosen and
   documented:
-  - **Window memory:** retain last N turns — simple, bounded, suitable for short sessions
-  - **Summary memory:** compress history via an LLM call — suitable for long sessions requiring
+  - **Window memory:** retain last N turns - simple, bounded, suitable for short sessions
+  - **Summary memory:** compress history via an LLM call - suitable for long sessions requiring
     continuity
-  - **Long-term memory:** persist key facts across sessions in a structured store — required when
+  - **Long-term memory:** persist key facts across sessions in a structured store - required when
     personalization or context carry-over is a product requirement
 
-**`AI-GUI-05C`** — Scale
+**`AI-GUI-05C`** - Scale
 
 - **Prompt Optimization:** Prompts must be optimized to reduce costs by limiting the number of
   input/output tokens. For multi-turn interactions, you should compress and/or limit the
@@ -323,7 +332,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
-**`AI-GUI-06A`** — Experiment
+**`AI-GUI-06A`** - Experiment
 
 - **Version-Controlled Lineage:** Each training and configuration step must be recorded and
   reproducible, analogous to model versioning. All datasets, hyperparameters, and environmental
@@ -338,17 +347,23 @@ The diagram below represents the GenAI pattern map that these standards are desi
   (execution time, RAM, and storage). Hardware requirements must be justified based on these
   estimates. The same applies to the inference phase.
 
-**`AI-GUI-06B`** — MVP
+**`AI-GUI-06B`** - MVP
 
 - **Workflow Recoverability:** Training workflows must be tracked, with regular checkpoints
   implemented for long-running processes to ensure recoverability.
 - **Feature store:** Recurrent features must be documented with clear ownership and lineage, and
   added to the core data model by the data domain manager if required.
-- **Staged model promotion:** Trained models must go through a formal promotion pipeline —
-  Experiment → Staging → Production — with automated quality gates (performance thresholds, bias
+- **Staged model promotion:** Trained models must go through a formal promotion pipeline -
+  Experiment → Staging → Production - with automated quality gates (performance thresholds, bias
   checks) at each transition before serving in production.
+- **Fairness evaluation:** Before MVP release, models used for decision-support or classification
+  must be evaluated for demographic bias across the relevant population dimensions (e.g., geography,
+  business unit, language, role). Evaluation must use disaggregated metrics (precision, recall,
+  error rate) broken down by group, not only aggregate performance. Significant performance
+  disparities must be documented and either mitigated or explicitly accepted with stakeholder
+  sign-off.
 
-**`AI-GUI-06C`** — Scale
+**`AI-GUI-06C`** - Scale
 
 - **Drift & Accuracy Monitoring:** Systems must implement continuous evaluation loops to detect
   "Model Drift" or "Data Drift" post-deployment. Accuracy metrics must be tracked against a baseline
@@ -366,20 +381,20 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: agent management*
 
-**`AI-GUI-07A`** — Experiment
+**`AI-GUI-07A`** - Experiment
 
 - **Contextual Scoping:** Agents must be provided with the minimum data context required for the
   immediate task to mitigate "lost-in-the-middle" reasoning errors and prevent unauthorized data
   exposure.
 - **Tool-set Restraint:** Available tools must be explicitly whitelisted and restricted to the
   functional minimum required for the use case. Each tool must expose a typed schema (OpenAPI or
-  MCP-compatible) — untyped or free-form tool signatures are prohibited.
+  MCP-compatible) - untyped or free-form tool signatures are prohibited.
 - **Capability Transparency:** Systems must explicitly document and log when an agent possesses
   "Write" permissions or the ability to execute environment-altering commands (e.g., CLI, API
   mutations).
 - **Multi-agent pattern selection:** Choose and document the coordination pattern suited to your use
   case:
-  - **Single agent:** one model handles the full task — suited for simple, bounded use cases
+  - **Single agent:** one model handles the full task - suited for simple, bounded use cases
   - **Supervisor:** an orchestrator agent delegates to specialized sub-agents and consolidates
     results
   - **Handoff:** an agent transfers control to another agent when its scope is exceeded (e.g.,
@@ -387,7 +402,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   - **Plan & Execute:** a planner agent generates a structured task list; executor agents run each
     step
 
-**`AI-GUI-07B`** — MVP
+**`AI-GUI-07B`** - MVP
 
 - **Deterministic Circuit Breakers:** Mission-critical operations (e.g., data deletion, significant
   financial transactions) must bypass agentic "judgment" and trigger a hardcoded human-in-the-loop
@@ -403,12 +418,12 @@ The diagram below represents the GenAI pattern map that these standards are desi
   assessment (DPIA). PII detection (e.g., Presidio, Google DLP) must be integrated in the agent's
   output pipeline before any persistence or forwarding.
 - **Agent execution harness:** Every agentic system deployed in production must operate within a
-  structured execution harness — a runtime wrapper that governs the agent's run loop and enforces
+  structured execution harness - a runtime wrapper that governs the agent's run loop and enforces
   operational constraints independently of the agent's own logic. The harness must be implemented at
   a minimum:
   - **Run-loop control:** explicit iteration cap and timeout at the harness level, regardless of the
     agent's internal stopping criteria.
-  - **Tool dispatch and result injection:** the harness — not the agent — must own the tool
+  - **Tool dispatch and result injection:** the harness - not the agent - must own the tool
     invocation lifecycle: validate tool call schemas, execute tools in the appropriate security
     context, and re-inject results into the conversation context.
   - **Structured error boundary:** any tool failure, schema violation, or timeout must be caught and
@@ -419,7 +434,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
     agent; resource limits, security controls, and observability belong to the harness. These must
     not be conflated.
 
-**`AI-GUI-07C`** — Scale
+**`AI-GUI-07C`** - Scale
 
 - **Resource Budgeting:** Every agentic session must have enforced `max_iterations`,
   `max_token_usage`, and/or `max_cost` thresholds to prevent recursive loops and "token-burn."
@@ -441,7 +456,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: model monitoring*
 
-**`AI-GUI-08A`** — Experiment
+**`AI-GUI-08A`** - Experiment
 
 - **Exploratory Data Analysis (EDA):** A comprehensive analysis of the data must be conducted and
   documented to evaluate content, identify potential bias, and assess critical quality dimensions.
@@ -455,8 +470,16 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **LLM-as-judge:** For generative outputs where ground truth is unavailable or expensive to label,
   an LLM-as-judge evaluation methodology (e.g., using a stronger model to score outputs on a rubric)
   must be documented and validated for bias before adoption.
+- **Responsible AI self-assessment:** At the start of every experiment, the team must complete a
+  lightweight Responsible AI self-assessment covering:
+  - (a) potential for biased or discriminatory outputs,
+  - (b) risk of misuse or dual-use scenarios,
+  - (c) user population vulnerability (e.g., systems interacting with operators in safety-critical
+    environments)
+  - (d) preliminary EU AI Act risk tier. This assessment must be appended to the experiment
+    documentation and reviewed at the experiment Go/NoGo gate.
 
-**`AI-GUI-08B`** — MVP
+**`AI-GUI-08B`** - MVP
 
 - **Collecting feedback:** Basic feedback mechanisms must be designed to allow users to report
   incidents and data quality issues (e.g., thumbs up/down, free-text correction), enabling rapid
@@ -465,12 +488,12 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **RAG evaluation:** For Retrieval-Augmented Generation systems, retrieval quality must be
   evaluated independently from generation quality using dedicated frameworks (e.g., RAGAS, DeepEval)
   covering metrics such as: context precision, context recall, faithfulness, and answer relevance.
-- **Red teaming:** Before MVP release, the system must undergo a structured red teaming session — a
+- **Red teaming:** Before MVP release, the system must undergo a structured red teaming session - a
   systematic attempt to elicit unsafe, biased, or off-topic outputs. Results must be documented and
   remediation tracked. Automated adversarial probing tools (e.g., PyRIT, Garak) should be used to
   complement manual testing.
 
-**`AI-GUI-08C`** — Scale
+**`AI-GUI-08C`** - Scale
 
 - See **Validation Relevance Review** and **Drift & Accuracy Monitoring** in AI-GUI-06C.
 - **Continuous evaluation pipeline:** Automated evaluation runs must be triggered on every model or
@@ -487,7 +510,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 > pipeline (AI-GUI-31). It defines the data maturity prerequisites that determine whether a source
 > is eligible for ingestion at each project phase.
 
-**`AI-GUI-30A`** — Experiment
+**`AI-GUI-30A`** - Experiment
 
 - **Source qualification:** Before ingesting any document corpus into a RAG pipeline, each source
   system must be assessed against the following minimum eligibility criteria:
@@ -520,7 +543,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   level** applied to any document whose classification cannot be reliably determined. The default
   must be conservative (at minimum `internal`; `restricted` where the corpus is known to contain
   sensitive content). This default must be validated by the data domain owner before ingestion
-  begins. **`AI-GUI-30B`** — MVP
+  begins. **`AI-GUI-30B`** - MVP
 
 - **Mandatory metadata schema:** All documents ingested into a production knowledge base must carry
   the following metadata fields, either natively extracted or enriched during the ingestion
@@ -579,7 +602,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
     differences may be intentional.
   - The **canonical document** among duplicates must be designated (typically the most recently
     modified version in the authoritative source) and its `document_id` recorded as the reference
-    for all derived chunks. **`AI-GUI-30C`** — Scale
+    for all derived chunks. **`AI-GUI-30C`** - Scale
 
 - **Source catalog:** At scale, all ingested sources must be registered in a central knowledge
   source catalog (distinct from the vector index) tracking: source identifier, owner, ingestion
@@ -608,7 +631,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: KB/RAG, vector database, genAI XP*
 
-**`AI-GUI-31A`** — Experiment
+**`AI-GUI-31A`** - Experiment
 
 - **RAG baseline:** For use cases requiring grounding on proprietary documents or structured
   knowledge, Retrieval-Augmented Generation (RAG) is the default pattern before considering
@@ -624,7 +647,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   pgvector, Weaviate). The choice must be justified based on scale, latency requirements, and
   filtering needs.
 
-**`AI-GUI-31B`** — MVP
+**`AI-GUI-31B`** - MVP
 
 - **Hybrid search:** Production retrieval must combine dense vector search (semantic similarity)
   with sparse keyword search (BM25 or equivalent) to improve recall on exact-match and rare-term
@@ -646,7 +669,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
      (verifying both correctness and query-time performance impact).
   1. **Query-time enforcement:** when a user query is issued, the retrieval layer must inject the
      calling user's resolved identity and group memberships as a mandatory pre-filter before vector
-     similarity search. Post-generation filtering is **not** a valid substitute — a document must
+     similarity search. Post-generation filtering is **not** a valid substitute - a document must
      never enter the LLM context if the user is not authorized to access it.
   1. **Permission change propagation:** a delta synchronization job must detect ACL changes in the
      source (permission additions and removals) and update the corresponding chunks in the index
@@ -674,7 +697,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   - Each vocabulary value must have a documented definition and an owner. Ambiguous or overlapping
     values produce inconsistent tagging and degrade filter precision.
 
-**`AI-GUI-31C`** — Scale
+**`AI-GUI-31C`** - Scale
 
 - **Retrieval evaluation:** Retrieval quality must be continuously monitored using metrics such as
   Mean Reciprocal Rank (MRR), Normalized Discounted Cumulative Gain (NDCG), and hit rate on a
@@ -700,7 +723,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: model monitoring, observability*
 
-**`AI-GUI-32A`** — Experiment
+**`AI-GUI-32A`** - Experiment
 
 - **LLM tracing:** Every model call must emit a structured trace capturing: model name, version,
   prompt tokens, completion tokens, latency, and cost estimate. Traces must be queryable (e.g., via
@@ -711,7 +734,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   - **Token usage** (input/output per call and cumulative)
   - **Cost per call** and cumulative cost
 
-**`AI-GUI-32B`** — MVP
+**`AI-GUI-32B`** - MVP
 
 - **User feedback capture:** Explicit user feedback (thumbs up/down, corrections, escalations) must
   be captured, stored, and linked to the exact model version, prompt version, and retrieved context
@@ -723,7 +746,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   spikes abnormally, refusal rate increases significantly, or output quality scores drop below a
   defined baseline.
 
-**`AI-GUI-32C`** — Scale
+**`AI-GUI-32C`** - Scale
 
 - **Model lifecycle automation:** The observability layer must feed automated model lifecycle
   decisions:
@@ -739,8 +762,8 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ### Security
 
-The DICP framework — **Disponibilité (Availability), Intégrité (Integrity), Confidentialité
-(Confidentiality), Preuve (Traceability)** — is the information security classification framework
+The DICP framework - **Disponibilité (Availability), Intégrité (Integrity), Confidentialité
+(Confidentiality), Preuve (Traceability)** - is the information security classification framework
 recommended by ANSSI and aligned with ISO 27001. Its application to AI systems introduces structural
 tensions absent from classical information systems: availability becomes qualitative, integrity
 cannot always be verified by checksum, confidentiality risks may be inherent to the model itself,
@@ -750,7 +773,7 @@ and proof of a decision requires archiving the full execution context.
 
 *Capabilities: model monitoring, orchestration*
 
-**`AI-GUI-33A`** — Experiment
+**`AI-GUI-33A`** - Experiment
 
 - **Third-party inference SLA:** When relying on external model APIs (e.g., Vertex AI, Azure
   OpenAI), document the provider's SLA and assess the impact of downtime or throttling on the use
@@ -760,7 +783,7 @@ and proof of a decision requires archiving the full execution context.
   uptime: acceptable latency thresholds, minimum output quality, and quota limits must be documented
   as functional availability criteria.
 
-**`AI-GUI-33B`** — MVP
+**`AI-GUI-33B`** - MVP
 
 - **Fallback strategy:** Production systems must implement a documented fallback strategy for
   inference endpoint failures: degraded mode (simpler local model), graceful error messaging, or
@@ -769,7 +792,7 @@ and proof of a decision requires archiving the full execution context.
   addition to infrastructure uptime probes. A model that is technically "up" but whose response
   quality has degraded constitutes a functional availability failure.
 
-**`AI-GUI-33C`** — Scale
+**`AI-GUI-33C`** - Scale
 
 - **Multi-region / multi-provider resilience:** High-criticality inference workloads must define a
   provider redundancy strategy (active-passive or active-active) to avoid single-provider
@@ -782,7 +805,7 @@ and proof of a decision requires archiving the full execution context.
 
 *Capabilities: model versioning, model repository, responsible AI*
 
-**`AI-GUI-34A`** — Experiment
+**`AI-GUI-34A`** - Experiment
 
 - **Training data integrity:** The provenance and integrity of training datasets must be documented.
   Any known or suspected corruption, bias, or poisoning risk must be explicitly disclosed (see
@@ -791,16 +814,16 @@ and proof of a decision requires archiving the full execution context.
   minimum) and the hash stored alongside the artifact in the model registry. Silent substitution of
   model weights constitutes an AI supply chain attack.
 
-**`AI-GUI-34B`** — MVP
+**`AI-GUI-34B`** - MVP
 
 - **Output validation guardrails:** Model outputs must pass through validation guardrails (e.g.,
   NeMo Guardrails, Llama Guard, or equivalent) before being surfaced to users or downstream systems.
   Outputs that fail validation must be blocked and logged, not silently degraded.
 - **Environment separation:** Training and serving environments must be strictly isolated. A model
-  artifact promoted to production must be immutable — no in-place modification of weights or
+  artifact promoted to production must be immutable - no in-place modification of weights or
   configuration is permitted post-promotion.
 
-**`AI-GUI-34C`** — Scale
+**`AI-GUI-34C`** - Scale
 
 - **Adversarial robustness testing:** Before scale deployment, models must undergo structured
   adversarial input testing (data poisoning simulation, prompt injection, boundary inputs) to assess
@@ -813,7 +836,7 @@ and proof of a decision requires archiving the full execution context.
 
 *Capabilities: responsible AI, genAI XP*
 
-**`AI-GUI-35A`** — Experiment
+**`AI-GUI-35A`** - Experiment
 
 - **Training data anonymization:** Models must not be trained on raw PII or confidential data unless
   a Data Protection Impact Assessment (DPIA) has been completed. Differential privacy or
@@ -846,7 +869,7 @@ and proof of a decision requires archiving the full execution context.
     AI-GUI-30C corpus drift detection). Accuracy degradation above a defined threshold must trigger
     retraining before the next ingestion cycle.
 
-**`AI-GUI-35B`** — MVP
+**`AI-GUI-35B`** - MVP
 
 - **RAG access control at chunk level:** In RAG architectures, access control must be enforced at
   the chunk/document level, not only at the application layer. A user must only retrieve chunks they
@@ -872,7 +895,7 @@ and proof of a decision requires archiving the full execution context.
   - Test results must be documented and retained as part of the security validation evidence
     required for the TADA gate.
 
-**`AI-GUI-35C`** — Scale
+**`AI-GUI-35C`** - Scale
 
 - **Membership inference risk assessment:** For models fine-tuned on proprietary or sensitive
   datasets, a membership inference risk assessment must be conducted to evaluate the risk of data
@@ -886,7 +909,7 @@ and proof of a decision requires archiving the full execution context.
 
 *Capabilities: model monitoring, observability*
 
-**`AI-GUI-36A`** — Experiment
+**`AI-GUI-36A`** - Experiment
 
 - **Inference context logging:** Every model call must log the exact execution context required for
   auditability: model name and version, prompt hash or version, temperature and sampling parameters,
@@ -896,7 +919,7 @@ and proof of a decision requires archiving the full execution context.
   must be documented in the system's risk assessment. Where reproducibility is a compliance
   requirement, the temperature must be set to 0 and the random seed pinned.
 
-**`AI-GUI-36B`** — MVP
+**`AI-GUI-36B`** - MVP
 
 - **Decision auditability:** For any AI-assisted decision that may affect a user or business
   outcome, the system must be able to reconstruct the full decision context: model version, prompt
@@ -907,7 +930,7 @@ and proof of a decision requires archiving the full execution context.
   explainability mechanism (attention maps, SHAP values, chain-of-thought trace, or LLM-as-judge
   scoring) to support human review.
 
-**`AI-GUI-36C`** — Scale
+**`AI-GUI-36C`** - Scale
 
 - **Immutable audit log:** All model inputs, outputs, and decisions must be stored in immutable,
   append-only storage (e.g., GCS with object versioning and retention lock, or equivalent). The log
@@ -919,12 +942,24 @@ and proof of a decision requires archiving the full execution context.
 - **AI Act compliance mapping:** For systems in scope of the EU AI Act, a compliance mapping must
   document the risk classification, required conformity assessment, and technical controls in place
   for each of the DICP criteria.
+- **EU AI Act compliance mapping (expanded):** For systems classified as high-risk under the EU AI
+  Act, a full conformity assessment must document: risk classification rationale, required technical
+  documentation (Article 11), accuracy and robustness test results, human oversight measures
+  implemented, and the post-market monitoring plan. This mapping must be reviewed at each phase gate
+  and updated whenever the model, data sources, or use case scope change materially. The compliance
+  mapping must be registered with the designated AI Act compliance owner within the D&IT governance
+  structure.
+- **User contestability log:** For any AI-assisted decision that affects an individual employee or
+  third party, the system must maintain a queryable log enabling that individual to request a
+  review. The log must record: decision type, model version, timestamp, and the human contact point
+  responsible for the review. This is a GDPR Article 22 obligation for automated decisions and an EU
+  AI Act requirement for high-risk systems.
 
 ### `AI-GUI-29` User Experience & Documentation
 
 *Capabilities: exposition*
 
-**`AI-GUI-29A`** — Experiment
+**`AI-GUI-29A`** - Experiment
 
 - **Mandatory Self-Identification:** Interfaces must explicitly disclose their non-human nature at
   the initiation of every session. Systems must avoid simulating human emotions or "sentience" that
@@ -935,7 +970,7 @@ and proof of a decision requires archiving the full execution context.
 - **Session & Authentication:** Every chatbot session must be authenticated (SSO/JWT) and tied to a
   user identity. Anonymous sessions are prohibited for any use case involving Group data.
 
-**`AI-GUI-29B`** — MVP
+**`AI-GUI-29B`** - MVP
 
 - **Asynchronous Communication (SSE):** During long-running inference tasks, responses should be
   delivered via Server-Sent Events (SSE) or equivalent streaming protocols. This provides immediate
@@ -947,7 +982,7 @@ and proof of a decision requires archiving the full execution context.
   or reasoning, the interface must surface an explicit uncertainty indicator rather than presenting
   the output as definitive.
 
-**`AI-GUI-29C`** — Scale
+**`AI-GUI-29C`** - Scale
 
 - **High-Sensitivity Alerts:** If a response is derived from "confidential secret" level data, the
   interface must display a prominent warning to inform the user of their specific responsibilities
@@ -960,7 +995,7 @@ and proof of a decision requires archiving the full execution context.
 
 *Capabilities: model monitoring, observability, orchestration*
 
-**`AI-GUI-37A`** — Experiment
+**`AI-GUI-37A`** - Experiment
 
 - **Per-use-case cost baseline:** From the first experiment, cost must be treated as a first-class
   metric alongside performance and latency. Each use case must document:
@@ -1011,7 +1046,7 @@ and proof of a decision requires archiving the full execution context.
 >   judgment (in-depth analysis, complex code, long-horizon tasks, skill authoring) where output
 >   quality justifies premium cost.
 
-**`AI-GUI-37B`** — MVP
+**`AI-GUI-37B`** - MVP
 
 FinOps intent: The controls in this section aim to optimise the value-to-cost ratio of GenAI
 workloads, not to minimise spend in isolation. Cost visibility, attribution, and review processes
@@ -1055,7 +1090,7 @@ over uninstrumented ones regardless of absolute spend.
   - Tags must be propagated to the observability backend and used to produce per-feature cost
     breakdowns queryable by the owning team.
 
-**`AI-GUI-37C`** — Scale
+**`AI-GUI-37C`** - Scale
 
 - **Provider-side prompt caching:** Where the model provider offers native prompt prefix caching
   (e.g., Anthropic's cache_control feature), this must be evaluated and enabled for use cases with
@@ -1118,6 +1153,164 @@ over uninstrumented ones regardless of absolute spend.
     review as part of the TADA gate. Until this threshold is formally set, the default is 5k€/month
     per use case. The materiality threshold and its rationale must be documented in the FinOps
     governance charter.
+
+### `AI-GUI-38` Responsible AI Framework
+
+*Capabilities: responsible AI, model monitoring, observability*
+
+**Positioning:** This section defines the overarching Responsible AI governance requirements that
+span all other topics. It establishes the minimum due diligence process every AI project must
+complete, independent of its technical stack. It translates the principles of the
+[AI Charter](https://drive.google.com/file/d/1chi3R5aphGFIuQ2GDCT_3eVlIf4FU3s3/view) into
+operational standards aligned with the EU AI Act and the Group's ESG commitments.
+
+> 💡 "Responsible AI" is not a single control - it is a framework of principles ensuring that AI
+> systems are developed and operated in a way that is trustworthy, ethical, and legally compliant.
+> It is commonly structured around seven pillars:
+>
+> | Pillar                              | Core question                                                       |
+> | ----------------------------------- | ------------------------------------------------------------------- |
+> | **Fairness & non-discrimination**   | Does the system treat all populations equitably?                    |
+> | **Transparency & explainability**   | Can stakeholders understand why a decision was made?                |
+> | **Accountability**                  | Is there a named owner for each decision and failure mode?          |
+> | **Safety & robustness**             | Does the system fail predictably and resist adversarial conditions? |
+> | **Privacy & data protection**       | Is personal data minimized, protected, and handled lawfully?        |
+> | **Human oversight**                 | Are humans kept in control of consequential decisions?              |
+> | **Societal & environmental impact** | What is the broader impact on people and the planet?                |
+>
+> These pillars are now increasingly translated into hard legal obligations - most notably the **EU
+> AI Act** (in force since August 2024, with high-risk provisions applying from August 2026) and the
+> **GDPR** (Articles 13, 22, and 35 in particular).
+
+______________________________________________________________________
+
+#### **`AI-GUI-38A`** - Experiment
+
+**EU AI Act risk classification:**
+
+Every AI use case must be classified against the EU AI Act risk taxonomy before the experiment gate:
+
+| Risk tier             | Definition                                                                      | Example use cases                                                                      | Required action                                           |
+| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **Unacceptable risk** | Practices explicitly prohibited by Article 5                                    | Social scoring, subliminal manipulation, real-time biometric surveillance of employees | **Prohibited - do not proceed**                           |
+| **High risk**         | Systems listed in Annex III (employment, safety, critical infrastructure, etc.) | AI-assisted hiring screening, automated safety alerts, industrial process control      | Follow full AI-GUI-38 requirements; mandatory TADA review |
+| **Limited risk**      | Systems with transparency obligations only                                      | Chatbots, deepfakes, emotion recognition                                               | Apply AI-GUI-29 transparency standards as minimum         |
+| **Minimal risk**      | All other AI                                                                    | Spam filters, recommendation engines, productivity tools                               | Standard DIT-GUXXX requirements apply                     |
+
+The classification must be documented, signed off by the Product Owner and Data Governance team, and
+attached to the experiment documentation.
+
+**Responsible AI self-assessment:**
+
+The experiment team must complete a structured self-assessment covering:
+
+- **Bias risk:** what data biases could the model inherit, and which user populations could be
+  disproportionately affected?
+- **Misuse risk:** could the system be intentionally or accidentally used outside its intended scope
+  in a harmful way?
+- **Vulnerability of the user population:** are end users in a position of dependency or reduced
+  autonomy (e.g., safety-critical operators, non-expert users)?
+- **Data lineage ethics:** does the training or retrieval corpus include data collected without
+  appropriate consent or under conditions of coercion? The self-assessment is a lightweight artifact
+  (1–2 pages) and must be reviewed at the experiment Go/NoGo gate.
+
+**Prohibited use cases:**
+
+The following categories of AI use case are prohibited regardless of technical feasibility, and must
+not proceed past the self-assessment stage:
+
+- Real-time biometric identification of employees in workplaces without explicit legal basis and
+  individual consent
+- Automated scoring of employees' emotional states, political opinions, or personal characteristics
+- Systems designed to manipulate user behavior through subliminal or deceptive techniques
+- Fully automated disciplinary or termination decisions without human review
+- Any use case explicitly flagged as unacceptable risk under the EU AI Act
+
+______________________________________________________________________
+
+#### **`AI-GUI-38B`** - MVP
+
+**Fairness validation before production:**
+
+Before releasing any AI system that produces outputs affecting individuals (decisions,
+recommendations, classifications), a fairness validation must be conducted:
+
+- Define the relevant sensitive dimensions for the use case (e.g., geography, language,
+  organizational level, job category).
+- Compute disaggregated performance metrics (precision, recall, false positive rate) across each
+  dimension.
+- Identify and document any performance gap exceeding a configurable threshold (default: 10
+  percentage points between best- and worst-performing group).
+- Gaps above the threshold must be either mitigated before release or formally accepted with
+  stakeholder sign-off and a remediation plan committed for the next iteration. **User rights
+  implementation:**
+
+For any system making or supporting decisions that affect individuals:
+
+- **Right to information:** users must be informed that a decision was AI-assisted, and have access
+  to a plain-language explanation of the main factors.
+- **Right to contest:** a documented escalation path must exist, with a named human reviewer, for
+  users who wish to challenge an AI-assisted decision. The contestation path must be accessible from
+  the interface and logged.
+- **Right to human review:** for decisions classified as high-risk under the EU AI Act, automatic
+  escalation to human review must be available on request, without requiring the user to justify the
+  request. **Responsible AI accountability:**
+
+For every AI system released to MVP:
+
+- A named **AI System Owner** must be designated, responsible for the system's ongoing Responsible
+  AI compliance.
+- A named **Data Governance contact** must be on record for the underlying data assets.
+- The AI System Owner must ensure that the Responsible AI self-assessment (AI-GUI-38A) is reviewed
+  and updated at each phase gate.
+
+______________________________________________________________________
+
+#### **`AI-GUI-38C`** - Scale
+
+**Environmental sustainability:**
+
+At scale, AI systems must report on and actively manage their environmental footprint:
+
+- **Carbon accounting:** the inference and training carbon footprint must be estimated using
+  provider-supplied data or standard estimation frameworks (e.g., CodeCarbon, ML CO₂ Impact).
+  Estimates must be reported alongside financial cost metrics in the FinOps dashboard (see
+  AI-GUI-37C).
+
+- **Efficiency mandate (sustainability lens):** model downsizing decisions (AI-GUI-37C) must also be
+  evaluated against their carbon reduction impact, not only cost. The quarterly optimization review
+  must include a sustainability section.
+
+- **Infrastructure region selection:** when multiple deployment regions offer equivalent latency,
+  teams must prefer the region with the lower carbon intensity grid (documented in the platform's
+  region selection guide).
+
+- **Training efficiency:** fine-tuning runs and large-scale training jobs must report estimated CO₂
+  equivalent alongside compute cost. Runs above a defined threshold (to be set by the platform team)
+  must be justified in the training plan. **Ongoing fairness monitoring:**
+
+- Fairness metrics (defined at MVP in AI-GUI-38B) must be included in the continuous evaluation
+  pipeline (see AI-GUI-08C) and tracked alongside accuracy metrics.
+
+- Significant fairness regressions - defined as a group performance gap increasing by more than the
+  configurable threshold since the last baseline - must block deployment in the same way accuracy
+  regressions do.
+
+- A yearly fairness audit report must be produced for all high-risk systems and submitted to the
+  Data Governance team. **AI governance at scale:**
+
+- The AI System Owner must conduct a yearly Responsible AI review covering: EU AI Act compliance
+  status, fairness audit results, DPIA validity, user contestation log review, and environmental
+  footprint report.
+
+- For systems classified as high-risk under the EU AI Act, this review must be presented to the TADA
+  governance authority and archived alongside the conformity assessment.
+
+- Any material change to the system (new model version, new data source, significant scope
+  extension) must trigger a Responsible AI impact assessment before the change is promoted to
+  production.
+
+______________________________________________________________________
 
 ## References
 
