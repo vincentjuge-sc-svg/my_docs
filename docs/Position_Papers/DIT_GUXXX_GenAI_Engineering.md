@@ -11,7 +11,7 @@ doc-type: internal
 
 > ⚠️ This document is a work in progress.
 
-# Perimeter
+## Perimeter
 
 With the acceleration of our digital transformation, establishing robust **AI & Model Engineering
 standards** is essential to ensure long-term maintainability and foster reuse across the Group. This
@@ -32,7 +32,7 @@ This document can be typically used for:
 > refer to the companion document:
 > [**Data & AI Engineering Standards — Development Best Practices**](./Data_&_AI_Engineering_Standards_%E2%80%94_Development_Best_Practices.md).
 
-# Platform capabilities
+## Platform capabilities
 
 According to principle
 [DIT-GP03-2](https://aodocs.altirnao.com/?aodocs-domain=airliquide.com&locale=fr_FR#Menu_viewDoc/LibraryId_Uj7jXGI99c7JlD6e4z/ViewId_Uj7jZyc2WY4l8ff6bo/DocumentId_UzDHJuk2fe3x3Dwf4u/VersionId_HEAD),
@@ -55,7 +55,7 @@ following diagram:
   (SDLC) and Continuous Integration Continuous Deployment (CI/CD) — are extended to traditional and
   generative AI applications.
 
-# Project lifecycle
+## Project lifecycle
 
 We will distinguish standards depending on the development phase. As a reminder, we describe below
 the 3 phases an AI project goes through with Go/NoGo gate:
@@ -67,7 +67,7 @@ ease of reference, we associate to each principle = (topic × phase) a unique id
 **AI-GUI-NN{A,B,C}**, the last letter indicating whether the principle applies to the **A:**
 experiment, **B:** MVP or **C:** scale phase.
 
-## Experiment
+### Experiment
 
 - **Purpose:** estimate value vs feasibility; fail fast with lean team
 - **Desired outcome:**
@@ -76,7 +76,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Access to demo/beta tester
   - Documentation of setup, used data assets and code to reproduce the experiment
 
-## MVP
+### MVP
 
 - **Purpose:** 1st release in production with distinct teams for build and maintenance
 - **Desired outcome:**
@@ -88,7 +88,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Basic monitoring (model and app)
   - Distinct dev vs prod environments deployed with DevOps best practices
 
-## Scale
+### Scale
 
 - **Purpose:** deployment at scale; roll out countries with distinct teams for build, deploy, and
   maintenance
@@ -97,7 +97,7 @@ experiment, **B:** MVP or **C:** scale phase.
   - Disaster recovery
   - Full DevOps/MLOps automation
 
-# Standards and Patterns
+## Standards and Patterns
 
 The standards outlined below are an application of core principles found in the
 [bluebook principles](https://aodocs.altirnao.com/1/domain/airliquide.com/library/Uj7jXGI99c7JlD6e4z/view/Uj7jZyc2WY4l8ff6bo?filters=%5B%7B%22column%22:%22V3kjvlGsiyk0q1L48w%22,%22value%22:%5B%22V3kj6hx5Wz72UAlBSa%22%5D,%22operator%22:%22IN%22%7D%5D&searchInAttachments=true),
@@ -122,7 +122,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ![GenAI Patterns Map](./schemas/ai_app_patterns_map_1.drawio.png)
 
-## `AI-GUI-03` Agent and Orchestration Framework
+### `AI-GUI-03` Agent and Orchestration Framework
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
@@ -256,7 +256,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
     retroactive queryability.
   - Trace retention duration must align with the applicable compliance framework (see AI-GUI-36C).
 
-## `AI-GUI-04` Model Origin
+### `AI-GUI-04` Model Origin
 
 *Capabilities: LLM model garden, genAI XP, responsible AI*
 
@@ -273,7 +273,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   calls must be routed through a unified access layer (e.g., Portkey, LiteLLM, or Vertex AI) to
   ensure consistent logging, rate limiting, and provider fallback.
 
-## `AI-GUI-05` Prompt Engineering
+### `AI-GUI-05` Prompt Engineering
 
 *Capabilities: LLM, model versioning*
 
@@ -319,7 +319,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **Multimodal inputs:** When handling non-text inputs (images, audio, documents), implement format
   validation, size limits, and content moderation before passing to the model.
 
-## `AI-GUI-06` Training & Fine-Tuning
+### `AI-GUI-06` Training & Fine-Tuning
 
 *Capabilities: training inference pipeline, data versioning, model monitoring*
 
@@ -362,7 +362,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   significance tracking), and canary rollout (gradual rollout with automated rollback on
   degradation).
 
-## `AI-GUI-07` Agents
+### `AI-GUI-07` Agents
 
 *Capabilities: agent management*
 
@@ -437,7 +437,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   Malicious instructions embedded in tool outputs (web pages, documents, API responses) must be
   detected and neutralized at the harness boundary, not delegated to the LLM's own judgment.
 
-## `AI-GUI-08` Evaluation
+### `AI-GUI-08` Evaluation
 
 *Capabilities: model monitoring*
 
@@ -477,7 +477,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   prompt update, comparing the new version against the previous baseline on a held-out golden
   dataset. Regressions must block deployment.
 
-## `AI-GUI-30` Knowledge Source Readiness
+### `AI-GUI-30` Knowledge Source Readiness
 
 *Capabilities: KB/RAG, data governance, responsible AI*
 
@@ -604,7 +604,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   source must be deleted from the index, ACL references must be cleaned up, and the offboarding must
   be logged in the source catalog with a timestamp and rationale.
 
-## `AI-GUI-31` Knowledge & Retrieval
+### `AI-GUI-31` Knowledge & Retrieval
 
 *Capabilities: KB/RAG, vector database, genAI XP*
 
@@ -696,7 +696,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   a subset of indexes constitutes a confidentiality breach. ACL enforcement must be implemented at
   the router level, not assumed to be enforced independently by each index.
 
-## `AI-GUI-32` AI Observability & Feedback Loop
+### `AI-GUI-32` AI Observability & Feedback Loop
 
 *Capabilities: model monitoring, observability*
 
@@ -737,7 +737,7 @@ The diagram below represents the GenAI pattern map that these standards are desi
   storage for the duration required by compliance obligations, with the model version, user identity
   (pseudonymized), and timestamp recorded for each entry.
 
-## Security
+### Security
 
 The DICP framework — **Disponibilité (Availability), Intégrité (Integrity), Confidentialité
 (Confidentiality), Preuve (Traceability)** — is the information security classification framework
@@ -746,7 +746,7 @@ tensions absent from classical information systems: availability becomes qualita
 cannot always be verified by checksum, confidentiality risks may be inherent to the model itself,
 and proof of a decision requires archiving the full execution context.
 
-### `AI-GUI-33` AI Availability
+#### `AI-GUI-33` AI Availability
 
 *Capabilities: model monitoring, orchestration*
 
@@ -778,7 +778,7 @@ and proof of a decision requires archiving the full execution context.
   load-tested before scale rollout. Quota exhaustion scenarios must be covered by automated alerting
   and backpressure mechanisms.
 
-### `AI-GUI-34` AI Integrity
+#### `AI-GUI-34` AI Integrity
 
 *Capabilities: model versioning, model repository, responsible AI*
 
@@ -809,7 +809,7 @@ and proof of a decision requires archiving the full execution context.
   promotion stage (Staging → Production). Any hash mismatch must block deployment and trigger an
   incident.
 
-### `AI-GUI-35` AI Confidentiality
+#### `AI-GUI-35` AI Confidentiality
 
 *Capabilities: responsible AI, genAI XP*
 
@@ -882,7 +882,7 @@ and proof of a decision requires archiving the full execution context.
   data, the serving layer must tag the output with the corresponding confidentiality level and
   enforce downstream handling rules (see AI-GUI-29C High-Sensitivity Alerts).
 
-### `AI-GUI-36` AI Traceability
+#### `AI-GUI-36` AI Traceability
 
 *Capabilities: model monitoring, observability*
 
@@ -920,7 +920,7 @@ and proof of a decision requires archiving the full execution context.
   document the risk classification, required conformity assessment, and technical controls in place
   for each of the DICP criteria.
 
-## `AI-GUI-29` User Experience & Documentation
+### `AI-GUI-29` User Experience & Documentation
 
 *Capabilities: exposition*
 
@@ -956,7 +956,7 @@ and proof of a decision requires archiving the full execution context.
   plans), these must be presented in a dedicated artifact/canvas panel, clearly distinguished from
   the conversational flow, and exportable with provenance metadata.
 
-## `AI-GUI-37` GenAI Cost Management & FinOps
+### `AI-GUI-37` GenAI Cost Management & FinOps
 
 *Capabilities: model monitoring, observability, orchestration*
 
@@ -1119,7 +1119,7 @@ over uninstrumented ones regardless of absolute spend.
     per use case. The materiality threshold and its rationale must be documented in the FinOps
     governance charter.
 
-# References
+## References
 
 - GIO tech guides:
   [[https://tech-guides.apps.airliquide.com/]{.underline}](https://tech-guides.apps.airliquide.com/)
