@@ -50,6 +50,7 @@ runs it automatically on every commit. To run it manually:
 ```bash
 uv run mdformat docs/          # format all markdown files under docs/
 uv run mdformat --check docs/  # check only, no writes
+mdformat ./docs/Position_Papers/DIT_GUXXX_GenAI_Engineering.md #once mdformat is install with uv tool install mdformat
 ```
 
 The `mdformat-frontmatter` plugin is enabled so YAML frontmatter (`---` block) is left untouched.
