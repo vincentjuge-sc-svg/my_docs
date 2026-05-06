@@ -243,3 +243,5 @@ cython_debug/
 
 .bkp
 .DS_Store
+
+claude_artifacts/
