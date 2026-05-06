@@ -44,7 +44,7 @@ following diagram:
 
 ![](./schemas/data_ai_architecture_1.drawio.png)
 
-*Figure: capabilities of the Data & AI Platform*
+*Figure: overview capabilities of the Data & AI Platform*
 
 - **genAI:** capabilities split between workplace-empowered tools (e.g. self-service agents such as
   Gemini chatbot or NotebookLM) and self-managed genAI products (e.g. Buying or ALign chatbots).
@@ -52,6 +52,13 @@ following diagram:
   practices encountered in software and data engineering - such as Software Development LifeCycle
   (SDLC) and Continuous Integration Continuous Deployment (CI/CD) - are extended to traditional and
   generative AI applications.
+
+### GenAI-specific capabilities
+
+The following schema describes the capabilities enabled by the GenAI platform, which are detailed in
+the chapters below.
+
+![](./schemas/DIT_GUXXX_GenAI_Capabilities.drawio.png)
 
 ## Project lifecycle
 
