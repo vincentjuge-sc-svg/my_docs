@@ -5,6 +5,8 @@ author: D&IT
 date: 2026-05
 tags: [DIT, AI, GenAI, Assessment, Checklist]
 doc-type: internal
+hide:
+  - navigation
 ---
 
 # GenAI Project Assessment Checklist
