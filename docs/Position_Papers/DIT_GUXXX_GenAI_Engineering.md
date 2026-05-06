@@ -46,11 +46,7 @@ following diagram:
 
 *Figure: capabilities of the Data & AI Platform*
 
-- **Classical Machine Learning (ML):** capabilities strongly relying on the data platform stack,
-  especially for accessing the data. We decouple experimentation from product creation (e.g. AI
-  Labs/ML XP vs CI/CD), which provide reusable modules to ensure the best level of security and to
-  reduce the time to market.
-- **genAI:** capabilities split between workplace empowered tools (e.g. self-service agents such as
+- **genAI:** capabilities split between workplace-empowered tools (e.g. self-service agents such as
   Gemini chatbot or NotebookLM) and self-managed genAI products (e.g. Buying or ALign chatbots).
 - **Cross capabilities:** capabilities required by both classical ML and genAI applications. Best
   practices encountered in software and data engineering - such as Software Development LifeCycle
@@ -128,23 +124,24 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 *Capabilities: agent management, guardrails, training inference pipeline, orchestration*
 
+> **Positioning:** This section governs the **pipeline level** of a GenAI system – how steps are
+> sequenced, how control flow is structured, and which constraints apply to the workflow as a whole.
+> It defines rules that hold regardless of whether each step is implemented by an LLM call, a tool,
+> or a subagent. Requirements specific to an individual agent's runtime behavior (harness,
+> sandboxing, inter-agent communication) are covered in AI-GUI-07.
+
 **`AI-GUI-03A`** - Experiment
 
 - **Standard framework:** Rely on an established orchestration framework suited to the use case
-  type.
-
-  - GenAI / agentic workflows: ADK (Agent Development Kit), LangGraph, LlamaIndex
-  - The choice must be justified; avoid custom orchestration logic that reinvents existing
-    primitives.
-
+  type. GenAI / agentic workflows: ADK (Agent Development Kit), LangGraph, LlamaIndex. The choice
+  must be justified; avoid custom orchestration logic that reinvents existing primitives.
 - **Orchestration patterns:** Select the appropriate control-flow pattern for your use case and
   document the choice:
-
-  - **Sequential chain:** linear step execution, suited for deterministic pipelines
+  - **Sequential chain:** linear step execution, suited for deterministic pipelines.
   - **Conditional routing:** branch logic based on model output or metadata (e.g., router →
-    specialized sub-agent)
+    specialized sub-agent).
   - **State machine:** explicit states and transitions, suited for multi-turn interactions with
-    memory
+    memory.
   - **ReAct (Reason + Act):** interleaved reasoning and tool-use steps; the recommended baseline
     pattern for tool-augmented agents. The agent alternates between thinking steps and action steps
     until a stopping condition is met. The stopping condition must be explicit and defined at the
@@ -160,22 +157,20 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 ![Orchestration patterns](./images/orchestration_patterns.png)
 
-- **Tool use policy:** The set of tools accessible to an agent must be explicitly defined at design
-  time and never inherited implicitly from the framework defaults:
-
-  - Each tool must be individually whitelisted for the agent; wildcard or unrestricted access is
-    prohibited.
+- **Tool use policy:** The set of tools accessible within the pipeline must be explicitly defined at
+  design time and never inherited implicitly from the framework defaults:
+  - Each tool must be individually whitelisted; wildcard or unrestricted access is prohibited.
   - The tool set must be limited to the functional minimum required for the specific use case
     (principle of least privilege).
   - Each tool must expose a typed schema (OpenAPI or MCP-compatible); untyped or free-form tool
     signatures are prohibited (see AI-GUI-07A).
-  - Any extension of an agent's tool set after initial design must go through a change review and be
+  - Any extension of the tool set after initial design must go through a change review and be
     reflected in the documented capability inventory.
 
 **`AI-GUI-03B`** - MVP
 
-- **Basic guardrails:** Guardrails are set up to prevent misuse of the application. At minimum:
-
+- **Basic guardrails:** Guardrails are set up at the pipeline level to prevent misuse of the
+  application. At minimum:
   - Input validation: length limits, schema enforcement, and prompt injection detection
     (pattern-based or model-based classifier).
   - Output filtering: content policy enforcement and PII detection before delivery to the caller.
@@ -183,76 +178,61 @@ The diagram below represents the GenAI pattern map that these standards are desi
     limit.
   - Domain restriction: the guardrail layer must enforce a configurable allowlist of permitted
     topics or operation types; requests outside scope must be rejected with a structured error, not
-    silently re-routed
-
-  Guardrails can be divided into two types: a low-level NSFW check done by the model provider (which
-  is not configurable for the use case), and a business-scope guardrail to ensure models respond in
-  the context of the use case, those can be enforced at the orchestration layer,
+    silently re-routed. Guardrails operate at two levels: a low-level NSFW check enforced by the
+    model provider (not configurable), and a business-scope guardrail enforced at the orchestration
+    layer to ensure the pipeline responds within the boundaries of the use case.
 
 ![](./schemas/guardrails_diagram_en.drawio.png)
 
 - **Context window management:** Implement an explicit strategy to prevent context overflow:
-
-  - Chat memory: windowed (last N turns), summarization-based, or token-trimming
-  - For long documents: chunk-and-retrieve rather than loading full content in context
-
+  - Chat memory: windowed (last N turns), summarization-based, or token-trimming.
+  - For long documents: chunk-and-retrieve rather than loading full content in context.
 - **Autonomy limits and human-in-the-loop (HITL):** The orchestration framework must enforce
-  explicit autonomy limits independently of the agent's own confidence or reasoning:
-
+  explicit autonomy limits independently of any agent's own confidence or reasoning:
   - **Critical operation gates:** operations classified as critical - including data deletion,
     significant financial transactions, or privilege escalation - must trigger a mandatory human
-    authorization step hardcoded at the orchestration layer. The agent's internal confidence score
-    is not a valid substitute for explicit human approval, regardless of its magnitude.
+    authorization step hardcoded at the orchestration layer. An agent's internal confidence score is
+    not a valid substitute for explicit human approval, regardless of its magnitude.
   - **HITL checkpoints:** the framework must support configurable pause-and-confirm checkpoints
     between orchestration steps, allowing operators to inject human review at any stage of a
     workflow without modifying agent logic. Checkpoints must be logged as first-class trace events.
-
-- **Session execution budgets:** Every agentic session must operate within enforced execution
-  budgets defined at the framework level, not within the agent's own logic:
-
+- **Session execution budgets:** Every pipeline session must operate within enforced execution
+  budgets defined at the framework level, not within any individual agent's logic:
   - `max_iterations`: maximum number of reasoning/action cycles before the session is forcibly
     terminated.
   - `max_token_usage`: cumulative token budget (input + output) across all model calls within the
     session.
   - `max_cost`: estimated cost ceiling; the framework must terminate the session and emit a
     structured alert when this threshold is approached or reached.
-  - Budget exhaustion must result in a graceful halt with a structured summary of the session state
-    - partial or hallucinated completions presented as final outputs are prohibited.
-
-- **End-to-end trace emission:** From MVP onward, each orchestration step must emit a structured
-  trace event capturing: step type (model call, tool call, routing decision, HITL checkpoint),
-  input/output payload hash, latency, token usage, and cost contribution. Traces must be correlated
-  by a session ID to allow end-to-end reconstruction of the agent's decision path (see AI-GUI-32B).
+  - Budget exhaustion must result in a graceful halt with a structured summary of the session state;
+    partial or hallucinated completions presented as final outputs are prohibited.
+- **End-to-end trace emission:** Each orchestration step must emit a structured trace event
+  capturing: step type (model call, tool call, routing decision, HITL checkpoint), input/output
+  payload hash, latency, token usage, and cost contribution. Traces must be correlated by a session
+  ID to allow end-to-end reconstruction of the pipeline's decision path (see AI-GUI-32B and
+  AI-GUI-39B).
 
 **`AI-GUI-03C`** - Scale
 
-- **Compatibility with observability:** Framework must be natively compatible with or instrumented
-  for:
-
-  - Experiment tracking tool
-  - Observability / tracing tool (see AI-GUI-32)
-  - Guardrails enforcement
-  - Human-in-the-loop (HITL) integration
-
+- **Framework observability compatibility:** The orchestration framework must be natively compatible
+  with or instrumented for the observability stack defined in AI-GUI-39: experiment tracking,
+  OpenTelemetry-compatible tracing backend, guardrails enforcement reporting, and HITL event
+  logging.
 - **Failure handling:** Orchestration must implement retry logic with exponential back-off,
   dead-letter queues for unrecoverable failures, and structured error propagation between steps.
-
 - **Budget enforcement at infrastructure level:** Execution budgets defined in AI-GUI-03B must be
   enforced at the infrastructure layer, not only in application code:
-
-  - Budgets must be configurable per agent type, per workflow, and per user or tenant.
+  - Budgets must be configurable per workflow type, per user, and per tenant.
   - Budget exhaustion events must feed the observability layer (see AI-GUI-32C) and trigger
     automated alerts to the on-call team.
   - Historical budget consumption data must be retained to support capacity planning and cost
     optimization cycles.
-
 - **Decision traceability and audit:** At scale, the orchestration layer must guarantee end-to-end
-  decision traceability across the full agent lifecycle:
-
-  - Every agent action - tool invocation, sub-agent delegation, routing decision, HITL trigger, and
-    session termination - must be recorded in an immutable, append-only trace store with a causal
-    link to the initiating user request.
-  - Traces must be queryable by session ID, user identity (pseudonymized), agent type, and time
+  decision traceability across the full pipeline lifecycle:
+  - Every step - tool invocation, sub-agent delegation, routing decision, HITL trigger, and session
+    termination - must be recorded in an immutable, append-only trace store with a causal link to
+    the initiating user request.
+  - Traces must be queryable by session ID, user identity (pseudonymized), workflow type, and time
     range to support incident investigation and compliance audit.
   - The trace schema must be versioned; any breaking change requires a migration plan to preserve
     retroactive queryability.
@@ -328,129 +308,283 @@ The diagram below represents the GenAI pattern map that these standards are desi
 - **Multimodal inputs:** When handling non-text inputs (images, audio, documents), implement format
   validation, size limits, and content moderation before passing to the model.
 
-### `AI-GUI-06` Training & Fine-Tuning
+### `AI-GUI-06` GenAI Fine-Tuning
 
-*Capabilities: training inference pipeline, data versioning, model monitoring*
+*Capabilities: training inference pipeline, model versioning, model monitoring, genAI XP*
 
-**`AI-GUI-06A`** - Experiment
+> **Positioning:** Fine-tuning a foundation model is a high-cost, high-risk operation that must be
+> justified before it is undertaken. This section governs the full lifecycle of GenAI fine-tuning:
+> from the decision gate (should we fine-tune at all?) through dataset construction, training,
+> evaluation, and production promotion. It is distinct from classical ML training standards and
+> applies exclusively to the adaptation of pre-trained large language models.
 
-- **Version-Controlled Lineage:** Each training and configuration step must be recorded and
-  reproducible, analogous to model versioning. All datasets, hyperparameters, and environmental
-  seeds (e.g., train-test splits) must be version-controlled.
-- **Bias and Limitation Disclosure:** Any hypotheses and/or limitations regarding the training set,
-  such as potential biases or missing data, must be explicitly identified and documented.
-- **Experiment Tracking:** Every training or fine-tuning run must be logged using an experiment
-  tracking framework (e.g., MLflow, Weights & Biases, Vertex AI Experiments) to record
-  hyperparameters, code versions, and results. Runs must be reproducible from logged metadata alone.
-- **Capacity & Resource:** Project teams must provide technical specifications for production
-  environments, including estimates for data volumetry, training duration, and resource consumption
-  (execution time, RAM, and storage). Hardware requirements must be justified based on these
-  estimates. The same applies to the inference phase.
+**`AI-GUI-06GA`** - Experiment
 
-**`AI-GUI-06B`** - MVP
+- **Fine-tuning as a last resort:** Fine-tuning must only be considered after the following
+  alternatives have been evaluated and documented as insufficient for the use case:
 
-- **Workflow Recoverability:** Training workflows must be tracked, with regular checkpoints
-  implemented for long-running processes to ensure recoverability.
-- **Feature store:** Recurrent features must be documented with clear ownership and lineage, and
-  added to the core data model by the data domain manager if required.
-- **Staged model promotion:** Trained models must go through a formal promotion pipeline -
-  Experiment → Staging → Production - with automated quality gates (performance thresholds, bias
-  checks) at each transition before serving in production.
-- **Fairness evaluation:** Before MVP release, models used for decision-support or classification
-  must be evaluated for demographic bias across the relevant population dimensions (e.g., geography,
-  business unit, language, role). Evaluation must use disaggregated metrics (precision, recall,
-  error rate) broken down by group, not only aggregate performance. Significant performance
-  disparities must be documented and either mitigated or explicitly accepted with stakeholder
-  sign-off.
+  | Adaptation strategy    | When it is sufficient                                                                                                             |
+  | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+  | **Prompt engineering** | The model already has the required knowledge; the gap is in output format, tone, or instruction-following                         |
+  | **Few-shot prompting** | The task pattern is learnable from 3–10 in-context examples without latency or cost constraints                                   |
+  | **RAG**                | The gap is a knowledge gap (proprietary documents, recent data) rather than a behavioral gap                                      |
+  | **Fine-tuning**        | The model must learn a stable behavior, style, or domain-specific vocabulary that cannot be reliably induced by the above methods |
 
-**`AI-GUI-06C`** - Scale
+  The justification for fine-tuning must be documented and reviewed at the experiment gate. Choosing
+  fine-tuning without this evaluation is prohibited.
 
-- **Drift & Accuracy Monitoring:** Systems must implement continuous evaluation loops to detect
-  "Model Drift" or "Data Drift" post-deployment. Accuracy metrics must be tracked against a baseline
-  to trigger retraining or human intervention when performance decays.
-- **Validation Relevance Review:** Testing and training sets must undergo periodic reviews to ensure
-  they remain representative of current user behavior and evolving data profiles.
-- **Efficiency Mandate:** Teams must evaluate and implement optimization techniques such as
-  quantization, pruning, or model distillation.
-- **Model lifecycle management:** Production models must support shadow deployment (new model
-  receives traffic in read-only mode), A/B testing (controlled traffic split with statistical
-  significance tracking), and canary rollout (gradual rollout with automated rollback on
-  degradation).
+- **Adaptation method selection:** When fine-tuning is justified, the adaptation method must be
+  explicitly chosen and documented:
 
-### `AI-GUI-07` Agents
+  - **Full fine-tuning:** all model weights are updated. Reserved for cases where deep behavioral
+    change is required and compute budget is available. Highest risk of catastrophic forgetting.
+  - **PEFT - LoRA (Low-Rank Adaptation):** a small number of low-rank weight matrices are trained;
+    base model weights are frozen. **Preferred method** for most use cases. Significantly reduces
+    compute cost and catastrophic forgetting risk.
+  - **PEFT - QLoRA:** LoRA applied to a quantized base model (4-bit). Preferred when GPU memory is
+    the binding constraint.
+  - **Instruction tuning:** fine-tuning on a curated dataset of (instruction, response) pairs to
+    improve task-following behavior. Compatible with LoRA/QLoRA.
+  - **Alignment fine-tuning (DPO / RLHF):** fine-tuning on human preference data to align model
+    outputs with desired behavior. Required when the use case involves subjective quality judgments
+    or safety-critical output control. Must involve a human annotation process with documented
+    guidelines. Full fine-tuning must be justified against PEFT alternatives; defaulting to full
+    fine-tuning without a documented rationale is prohibited.
+
+- **Catastrophic forgetting assessment:** Before committing to fine-tuning, the team must assess and
+  document the risk of catastrophic forgetting - the degradation of the base model's general
+  capabilities induced by fine-tuning on a narrow dataset:
+
+  - A pre-fine-tuning baseline evaluation must be run on a general capability benchmark (e.g., MMLU,
+    HellaSwag, or an internal golden set covering tasks adjacent to the use case).
+  - The same benchmark must be re-run post-fine-tuning. Any significant regression on out-of-domain
+    tasks must be documented and accepted with stakeholder sign-off, or mitigated (e.g., by reducing
+    learning rate, using LoRA, or reducing dataset size).
+  - Full fine-tuning carries the highest forgetting risk and requires explicit forgetting mitigation
+    (regularization, replay datasets, or conservative learning rate).
+
+- **Instruction dataset construction:** Fine-tuning datasets must be constructed according to
+  documented quality standards:
+
+  - **Format:** datasets must use a standardized instruction format (e.g., ShareGPT, Alpaca, or
+    OpenAI chat format). The chosen format must match the base model's expected chat template.
+  - **Minimum viable size:** document the rationale for dataset size. As a guideline, instruction
+    tuning requires a minimum of ~500 high-quality examples to produce stable behavioral change;
+    below this threshold, few-shot prompting is likely sufficient.
+  - **Quality over quantity:** a small, high-quality, human-reviewed dataset consistently
+    outperforms a large, noisy, automatically generated one. Each example must be reviewed for
+    correctness, tone, and alignment with the use case scope.
+  - **Bias and coverage audit:** the dataset must be audited for topic coverage gaps and demographic
+    or linguistic biases before training begins. Any known limitation must be documented.
+  - **Train / validation / test split:** a held-out test set must be reserved exclusively for
+    post-training evaluation and never used during training or hyperparameter tuning.
+  - **Data provenance:** the origin of every example (human-written, LLM-generated, scraped,
+    annotated) must be documented. LLM-generated training data must not be derived from models
+    subject to terms of service that prohibit training use (e.g., OpenAI's terms as of their current
+    policy).
+
+- **Experiment tracking:** Every fine-tuning run must be logged in an experiment tracking tool
+  (e.g., Vertex AI Experiments, Weights & Biases, MLflow) capturing: base model name and version,
+  adaptation method, dataset version, hyperparameters (learning rate, batch size, epochs, LoRA rank,
+  and alpha if applicable), hardware configuration, and training duration. Runs must be reproducible
+  from logged metadata alone.
+
+**`AI-GUI-06GB`** - MVP
+
+- **Hyperparameter documentation:** The following hyperparameters must be documented and justified
+  for any production fine-tuning run:
+
+  | Parameter                          | Notes                                                                          |
+  | ---------------------------------- | ------------------------------------------------------------------------------ |
+  | Learning rate                      | Use a lower rate than pre-training (typically 1e-4 to 1e-5 for LoRA)           |
+  | Batch size & gradient accumulation | Document effective batch size                                                  |
+  | Number of epochs                   | Evaluate on validation set at each epoch; stop at peak validation performance  |
+  | LoRA rank (`r`) and alpha          | Higher rank = more capacity but higher forgetting risk; document the trade-off |
+  | Quantization level (QLoRA)         | 4-bit vs 8-bit; document precision trade-off                                   |
+  | Warmup steps                       | Required to stabilize early training                                           |
+
+- **Evaluation framework:** Post-fine-tuning evaluation must combine automated metrics and
+  model-based evaluation:
+
+  - **Task-specific automated metrics:** choose the metric appropriate to the output type:
+    - Classification / extraction tasks: precision, recall, F1 on the held-out test set.
+    - Text generation tasks: ROUGE-L, BERTScore, or exact match, depending on expected output
+      variability.
+    - Instruction-following tasks: pass rate on a structured rubric evaluated by an LLM-as-judge
+      (see AI-GUI-08A), with the rubric and judge model versioned alongside the evaluation results.
+  - **Regression test against base model:** the fine-tuned model must be compared against the base
+    model on both the task-specific test set and the general capability benchmark defined in
+    AI-GUI-06GA. Any regression on general capabilities must be documented.
+  - **Human evaluation sample:** a random sample of at least 50 outputs must be reviewed by a domain
+    expert before production promotion. Evaluation criteria and reviewer identity must be logged.
+
+- **Staged model promotion:** Fine-tuned model artifacts must follow a formal promotion pipeline
+  before serving in production:
+
+  - **Experiment:** training run validated on the held-out test set; forgetting assessment passed.
+  - **Staging:** model integrated into the full application stack; end-to-end evaluation including
+    guardrails, latency, and cost benchmarks.
+  - **Production:** promotion requires sign-off from the AI System Owner; artifact hash recorded in
+    the model registry (see AI-GUI-34B). Automated quality gates (task metric threshold, forgetting
+    threshold, latency SLO) must be enforced at each transition. Manual promotion without passing
+    automated gates is prohibited.
+
+- **Adapter versioning:** LoRA adapters and instruction datasets must be versioned as first-class
+  artifacts in the model registry, independently of the base model version. The combination (base
+  model version × adapter version × dataset version) constitutes the full model identity and must be
+  recorded for every production deployment.
+
+- **Alignment dataset governance (DPO / RLHF):** When alignment fine-tuning is used, the preference
+  dataset must comply with additional requirements:
+
+  - Human annotators must follow a documented annotation guideline specifying the preference
+    criteria, edge cases, and quality bar. Guidelines must be versioned alongside the dataset.
+  - Inter-annotator agreement must be measured (Cohen's kappa or equivalent) and documented.
+    Datasets with agreement below a configurable threshold (default: 0.7) must not be used for
+    training without a remediation step.
+  - Annotator identities must be pseudonymized in the stored dataset but traceable for audit
+    purposes.
+
+**`AI-GUI-06GC`** - Scale
+
+- **Continuous fine-tuning pipeline:** At scale, fine-tuning must be industrialized as a
+  reproducible, automated pipeline:
+  - Dataset construction, training, evaluation, and promotion steps must each be implemented as
+    versioned pipeline components (e.g., Vertex AI Pipelines, Kubeflow).
+  - Retraining must be triggered by explicit signals: dataset drift (new examples significantly
+    different from the training distribution), quality score degradation below a defined threshold,
+    or a scheduled review cycle defined at MVP.
+  - Ad-hoc, manually triggered retraining in production is prohibited without a documented trigger
+    justification.
+- **Drift monitoring for fine-tuned models:** Fine-tuned models are particularly sensitive to
+  distribution shift because their behavioral alignment is narrowly defined by the training dataset.
+  At scale, the following drift signals must be monitored:
+  - **Input distribution drift:** statistical shift in the user queries relative to the training
+    distribution (e.g., using embedding-space distance metrics).
+  - **Output quality drift:** degradation in task-specific evaluation metrics on a rolling sample of
+    live traffic, evaluated weekly at minimum using the LLM-as-judge pipeline defined in
+    AI-GUI-06GB.
+  - **Adapter staleness:** if the base model is updated by the provider, the existing adapter must
+    be re-evaluated for compatibility and behavioral regression before the new base model is
+    promoted to production.
+- **Model lifecycle management:** Production fine-tuned models must support:
+  - **Shadow deployment:** the new adapter version receives a subset of traffic in read-only mode;
+    outputs are compared against the current production adapter before promotion.
+  - **A/B testing:** controlled traffic split between adapter versions with statistical significance
+    tracking on task metrics.
+  - **Canary rollout:** gradual traffic shift (e.g., 5% → 25% → 100%) with automated rollback if
+    quality metrics degrade below the thresholds defined in AI-GUI-06GB.
+- **Efficiency mandate:** At scale, fine-tuning runs must be evaluated for efficiency:
+  - **Quantization:** QLoRA (4-bit) must be the default for fine-tuning runs above 7B parameters
+    unless a quality benchmark justifies full-precision training.
+  - **Compute cost reporting:** every training run must report estimated CO₂ equivalent alongside
+    compute cost (see AI-GUI-38C Environmental sustainability). Runs above the platform-defined
+    threshold must be justified in the training plan.
+  - **Adapter reuse:** before launching a new fine-tuning run, teams must verify whether an existing
+    adapter trained on a similar task can be reused or extended, to avoid redundant compute spend.
+
+### `AI-GUI-07` Agent Runtime
 
 *Capabilities: agent management*
 
+> **Positioning:** This section governs the **agent level** – the design and runtime behaviour of an
+> individual autonomous unit within a pipeline. It covers what an agent is allowed to know and do,
+> how its execution is wrapped and constrained, how it communicates with other agents and tools, and
+> how it defends itself against adversarial inputs. Workflow-level controls (guardrails, execution
+> budgets, HITL, orchestration patterns) are defined in AI-GUI-03 and apply to all agents by
+> inheritance; they are not repeated here.
+
 **`AI-GUI-07A`** - Experiment
 
-- **Contextual Scoping:** Agents must be provided with the minimum data context required for the
-  immediate task to mitigate "lost-in-the-middle" reasoning errors and prevent unauthorized data
-  exposure.
-- **Tool-set Restraint:** Available tools must be explicitly whitelisted and restricted to the
-  functional minimum required for the use case. Each tool must expose a typed schema (OpenAPI or
-  MCP-compatible) - untyped or free-form tool signatures are prohibited.
-- **Capability Transparency:** Systems must explicitly document and log when an agent possesses
-  "Write" permissions or the ability to execute environment-altering commands (e.g., CLI, API
-  mutations).
-- **Multi-agent pattern selection:** Choose and document the coordination pattern suited to your use
-  case:
-  - **Single agent:** one model handles the full task - suited for simple, bounded use cases
+- **Contextual scoping:** Agents must be provided with the minimum data context required for the
+  immediate task. Over-provisioning context increases the risk of "lost-in-the-middle" reasoning
+  errors and unauthorized data exposure. The agent's context at each step must be explicitly
+  constructed, not accumulated by default.
+- **Capability transparency:** Systems must explicitly document and log when an agent holds "Write"
+  permissions or the ability to execute environment-altering commands (e.g., CLI calls, API
+  mutations, file writes). Read-only and write-capable agents must be clearly differentiated in the
+  capability inventory.
+- **Multi-agent topology selection:** When the use case involves more than one agent, the
+  coordination topology must be chosen and documented:
+  - **Single agent:** one model handles the full task - suited for simple, bounded use cases.
   - **Supervisor:** an orchestrator agent delegates to specialized sub-agents and consolidates
-    results
-  - **Handoff:** an agent transfers control to another agent when its scope is exceeded (e.g.,
-    escalation to human or domain expert agent)
+    results; the supervisor owns the task decomposition and the final output.
+  - **Handoff:** an agent transfers full control to another agent when its scope is exceeded (e.g.,
+    escalation to a domain-expert agent or a human); the handoff event must be logged with the
+    reason and the receiving agent's identity.
   - **Plan & Execute:** a planner agent generates a structured task list; executor agents run each
-    step
+    step independently; the planner does not participate in execution. The chosen topology must be
+    reflected in the architecture diagram submitted at the experiment gate.
 
 **`AI-GUI-07B`** - MVP
 
-- **Deterministic Circuit Breakers:** Mission-critical operations (e.g., data deletion, significant
-  financial transactions) must bypass agentic "judgment" and trigger a hardcoded human-in-the-loop
-  (HITL) authorization requirement.
-- **Interoperability Standards:** Agent-to-tool and agent-to-agent communication must utilize
-  standardized, schema-driven interfaces (e.g., Model Context Protocol (MCP), OpenAPI, or
-  Agent-to-Agent (A2A) protocol) to ensure modularity, discoverability, and ease of audit.
-- **Code execution sandboxing:** When agents are permitted to execute code (e.g., Python
-  interpreter, bash), execution must be confined to an isolated sandbox (e.g., E2B, Modal, or
-  equivalent container-based runtime). Direct execution on host infrastructure is prohibited.
-- **PII & data minimization:** Agents must not log, store, or forward Personally Identifiable
-  Information unless explicitly required by the use case and covered by a data protection impact
-  assessment (DPIA). PII detection (e.g., Presidio, Google DLP) must be integrated in the agent's
-  output pipeline before any persistence or forwarding.
-- **Agent execution harness:** Every agentic system deployed in production must operate within a
-  structured execution harness - a runtime wrapper that governs the agent's run loop and enforces
-  operational constraints independently of the agent's own logic. The harness must be implemented at
-  a minimum:
-  - **Run-loop control:** explicit iteration cap and timeout at the harness level, regardless of the
-    agent's internal stopping criteria.
-  - **Tool dispatch and result injection:** the harness - not the agent - must own the tool
-    invocation lifecycle: validate tool call schemas, execute tools in the appropriate security
-    context, and re-inject results into the conversation context.
+- **Agent execution harness:** Every agent deployed in production must operate within a structured
+  execution harness - a runtime wrapper that enforces operational constraints independently of the
+  agent's own logic. The harness is the boundary between the agent and the rest of the system. It
+  must be implemented at a minimum:
+  - **Run-loop control:** explicit iteration cap and timeout enforced at the harness level,
+    consuming the session budgets defined in AI-GUI-03B. The agent's internal stopping criteria are
+    advisory; the harness always has final authority.
+  - **Tool dispatch and result injection:** the harness - not the agent - owns the tool invocation
+    lifecycle: validate tool call schemas, execute tools in the appropriate security context, and
+    re-inject results into the conversation context. Agents must not call tools directly.
   - **Structured error boundary:** any tool failure, schema violation, or timeout must be caught and
-    surfaced by the harness as a typed error, never silently swallowed or passed to the LLM as-is.
-  - **Observability hooks:** the harness must emit structured traces at each step (tool call, model
-    call, state transition) compatible with the tracing backend defined in AI-GUI-32.
+    surfaced by the harness as a typed error. Errors must never be silently swallowed or passed raw
+    to the LLM.
+  - **Observability emission:** the harness must emit a structured OTel span at each step (tool
+    call, model call, state transition) as defined in AI-GUI-39B. Observability is a harness
+    responsibility, not an agent responsibility.
   - **Harness/agent separation of concerns:** business logic and stopping criteria belong to the
     agent; resource limits, security controls, and observability belong to the harness. These must
-    not be conflated.
+    not be conflated in the implementation.
+- **Inter-agent and agent-to-tool communication:** All communication between agents, and between an
+  agent and its tools, must use standardized, schema-driven interfaces:
+  - **Agent-to-tool:** OpenAPI-typed schemas or MCP-compatible tool definitions (see tool use policy
+    in AI-GUI-03A). Untyped or free-form interfaces are prohibited.
+  - **Agent-to-agent:** Model Context Protocol (MCP) or Agent-to-Agent (A2A) protocol. Direct
+    in-process function calls between agents that bypass schema validation are prohibited in
+    production.
+  - Every inter-agent message must carry the originating session ID to preserve trace continuity
+    across agent boundaries (see AI-GUI-39B trace propagation).
+- **Code execution sandboxing:** When an agent is permitted to execute code (e.g., Python
+  interpreter, bash), execution must be confined to an isolated sandbox (e.g., E2B, Modal, or
+  equivalent container-based runtime). Direct execution on host infrastructure is prohibited. The
+  sandbox must enforce:
+  - No access to the host filesystem outside a designated working directory.
+  - No outbound network access unless explicitly whitelisted per use case.
+  - A hard execution timeout enforced at the sandbox level, independent of the harness timeout.
+- **PII and data minimization:** Agents must not log, store, or forward Personally Identifiable
+  Information unless explicitly required by the use case and covered by a Data Protection Impact
+  Assessment (DPIA). PII detection (e.g., Presidio, Google DLP) must be integrated in the agent's
+  output pipeline before any persistence or forwarding step.
 
 **`AI-GUI-07C`** - Scale
 
-- **Resource Budgeting:** Every agentic session must have enforced `max_iterations`,
-  `max_token_usage`, and/or `max_cost` thresholds to prevent recursive loops and "token-burn."
-- **Failure Integrity:** In the event of a tool or API failure, agents must be engineered to report
-  the specific error, halt gracefully, and never silently produce a partial or hallucinated result
-  as if it were complete.
-- **Escalation Thresholds:** If an agent's reasoning confidence falls below a set limit, or if a
-  tool fails repeatedly, the system must pause and escalate to a human supervisor with a structured
-  summary of the failed state.
+- **Prompt injection defence at the harness boundary:** At scale, the harness must implement an
+  independent content inspection layer on all tool results before re-injection into the agent's
+  context. Malicious instructions embedded in tool outputs (web pages, documents, API responses,
+  database records) must be detected and neutralized at the harness boundary. Delegating this
+  defense to the LLM's own judgment is prohibited – the model is the attack surface, not the defense
+  layer.
+  - The inspection layer must apply pattern-based detection (known injection signatures) and a
+    model-based classifier for novel patterns.
+  - Flagged content must be quarantined and logged; the agent must receive a sanitized, structured
+    representation of the tool result rather than the raw payload.
+  - Injection detection events must be surfaced in the observability backend as a dedicated span
+    event and included in the guardrail violation metric defined in AI-GUI-39C.
 - **MCP server governance:** Every MCP server exposed by the platform must be registered in a
-  central catalog with its schema, owner, access scope, and SLA. Unregistered MCP servers must not
-  be accessible to production agents.
-- **Harness-level prompt injection defense:** At scale, the harness must implement an independent
-  content inspection layer on all tool results before re-injection into the agent's context.
-  Malicious instructions embedded in tool outputs (web pages, documents, API responses) must be
-  detected and neutralized at the harness boundary, not delegated to the LLM's own judgment.
+  central catalog with: server identifier, schema version, owner, access scope, SLA, and
+  last-reviewed date. Unregistered MCP servers must not be accessible to production agents. The
+  catalog must be queryable by the platform and security teams and reviewed at least quarterly.
+- **Failure integrity:** In the event of a tool or API failure, agents must report the specific
+  typed error, halt gracefully, and never silently produce a partial or hallucinated result as if it
+  were complete. Partial completions must be explicitly labelled as such in the structured output
+  returned to the orchestration layer.
+- **Escalation thresholds:** If an agent's reasoning produces repeated tool failures or reaches its
+  iteration cap without a resolution, the harness must pause execution and escalate to a human
+  supervisor via the HITL mechanism defined in AI-GUI-03B. The escalation payload must include a
+  structured summary of the failed state: last action attempted, error received, steps consumed, and
+  token budget remaining.
 
 ### `AI-GUI-08` Evaluation
 
@@ -458,15 +592,13 @@ The diagram below represents the GenAI pattern map that these standards are desi
 
 **`AI-GUI-08A`** - Experiment
 
-- **Exploratory Data Analysis (EDA):** A comprehensive analysis of the data must be conducted and
-  documented to evaluate content, identify potential bias, and assess critical quality dimensions.
 - **Testing:** Functional validation must be performed to ensure the model's logic remains reliable
   and resilient before moving to User Acceptance Testing (UAT).
 - **Performance metric:** Performance indicators must be co-defined by the technical team and User
   Researchers. Priority must be given to "Direct Metrics" that isolate the model's specific
-  performance (e.g., Precision, Recall, BLEU, ROUGE, faithfulness, answer relevance) as opposed to
-  "Proximate Business Metrics" (e.g., total sales or plant throughput) which are susceptible to
-  external environmental noise and confounding variables.
+  performance (e.g., BLEU, ROUGE, faithfulness, answer relevance) as opposed to "Proximate Business
+  Metrics" (e.g., total sales or plant throughput) which are susceptible to external environmental
+  noise and confounding variables.
 - **LLM-as-judge:** For generative outputs where ground truth is unavailable or expensive to label,
   an LLM-as-judge evaluation methodology (e.g., using a stronger model to score outputs on a rubric)
   must be documented and validated for bias before adoption.
@@ -810,7 +942,7 @@ and proof of a decision requires archiving the full execution context.
 - **Training data integrity:** The provenance and integrity of training datasets must be documented.
   Any known or suspected corruption, bias, or poisoning risk must be explicitly disclosed (see
   AI-GUI-06A Bias and Limitation Disclosure).
-- **Model artifact signing:** Model weights, ONNX exports, and checkpoints must be hashed (SHA-256
+- **Model artifact signing:** Model weights, LoRA adapters, and checkpoints must be hashed (SHA-256
   minimum) and the hash stored alongside the artifact in the model registry. Silent substitution of
   model weights constitutes an AI supply chain attack.
 
@@ -1310,7 +1442,136 @@ At scale, AI systems must report on and actively manage their environmental foot
   extension) must trigger a Responsible AI impact assessment before the change is promoted to
   production.
 
+### `AI-GUI-39` Observability Platform & OpenTelemetry Stack
+
+*Capabilities: model monitoring, observability, orchestration*
+
+> **Positioning:** This section complements AI-GUI-32 (AI Observability & Feedback Loop) by defining
+> the technical platform and instrumentation standards for collecting and routing telemetry data.
+> While AI-GUI-32 specifies *what* to observe, AI-GUI-39 specifies *how* to instrument and *where*
+> to send the signal. OpenTelemetry (OTel) is the Group's mandatory telemetry standard for AI
+> systems - it decouples instrumentation from backend, enables vendor portability, and provides
+> AI/GenAI-specific semantic conventions now standardized in the OTel specification.
+
 ______________________________________________________________________
+
+**`AI-GUI-39A`** - Experiment
+
+- **OpenTelemetry as the instrumentation standard:** All AI/GenAI applications must emit telemetry
+  (traces, metrics, logs) using the **OpenTelemetry SDK** for the project's primary language.
+  Direct, vendor-specific instrumentation libraries are prohibited as the primary collection
+  mechanism; they may only be used as OTel exporters.
+
+- **GenAI semantic conventions:** Traces and spans for model calls must follow the
+  [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+  (`gen_ai.*` attribute namespace). At minimum, the following attributes must be populated on every
+  LLM span:
+
+  | Attribute                        | Description                                              |
+  | -------------------------------- | -------------------------------------------------------- |
+  | `gen_ai.system`                  | Model provider (`vertex_ai`, `anthropic`, `openai`, …)   |
+  | `gen_ai.request.model`           | Model name and version                                   |
+  | `gen_ai.usage.input_tokens`      | Prompt token count                                       |
+  | `gen_ai.usage.output_tokens`     | Completion token count                                   |
+  | `gen_ai.operation.name`          | Operation type (`chat`, `text_completion`, `embeddings`) |
+  | `gen_ai.response.finish_reasons` | Stop reason(s) returned by the model                     |
+
+- **AI instrumentation framework:** To avoid hand-rolling OTel instrumentation, projects must rely
+  on an OTel-native AI observability SDK. Approved options:
+
+  - **[OpenLLMetry](https://github.com/traceloop/openllmetry)** (by Traceloop) - OTel-native,
+    auto-instruments LangChain, LlamaIndex, ADK, Vertex AI, Anthropic, and others. **Preferred** for
+    Python projects.
+  - **[Arize Phoenix](https://phoenix.arize.com/)** - OTel-native, supports LangChain, LlamaIndex,
+    ADK; provides a local UI suited to experiment-phase debugging.
+  - **[Langfuse](https://langfuse.com/)** - provides an OTel-compatible OTLP endpoint; suitable when
+    a managed backend with a built-in LLM dashboard is preferred. The choice must be documented;
+    custom instrumentation code is permitted only to supplement, not replace, one of the above.
+
+- **Local backend for experiment:** During the experiment phase, traces may be collected locally
+  (e.g., using Arize Phoenix's local server, Jaeger, or an OTLP-compatible collector running in
+  Docker) to avoid dependency on a shared production backend. Experiment traces must be retained for
+  at least the duration of the experiment phase to support reproducibility.
+
+**`AI-GUI-39B`** - MVP
+
+- **OTel Collector as the central routing layer:** All telemetry (traces, metrics, logs) must be
+  routed through an **OpenTelemetry Collector** (`otelcol-contrib`) deployed as a sidecar or
+  cluster-level DaemonSet. Applications must export to the collector via OTLP/gRPC or OTLP/HTTP.
+  Direct exporter connections from application code to the backend are prohibited in production; the
+  collector is the single point of backend routing, sampling, and enrichment.
+
+- **Approved backends:** The following backends are approved for receiving OTel telemetry in
+  production. Backend selection must be documented and justified based on the use case's compliance,
+  latency, and integration constraints:
+
+  | Backend                                                                          | Signals               | Notes                                                                         |
+  | -------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------- |
+  | **Google Cloud Operations Suite** (Cloud Trace, Cloud Monitoring, Cloud Logging) | Traces, Metrics, Logs | Preferred for workloads hosted on GCP / Vertex AI; native OTel OTLP ingestion |
+  | **Grafana Stack** (Tempo + Prometheus/Mimir + Loki)                              | Traces, Metrics, Logs | Preferred for self-hosted or multi-cloud deployments; fully OTel-native       |
+  | **Datadog**                                                                      | Traces, Metrics, Logs | Approved if already in use at entity level; OTel-compatible via OTLP ingest   |
+  | **Langfuse** (self-hosted)                                                       | Traces (LLM-specific) | Approved as a complementary LLM-specific layer on top of the infra backend    |
+
+Using a backend not on this list requires a platform team review and a documented justification.
+
+- **Trace propagation:** Distributed trace context (`traceparent` / W3C Trace Context) must be
+  propagated across all service boundaries - from the API gateway to the orchestration layer,
+  through every tool call and sub-agent invocation, down to the model access layer. Broken trace
+  chains that prevent end-to-end session reconstruction are a blocking issue before MVP release.
+
+- **Resource attributes:** Every telemetry signal must carry the following OTel resource attributes
+  to enable cost attribution and environment filtering (see AI-GUI-37B):
+
+  ```
+  service.name            = <application name>
+  service.version         = <semantic version>
+  deployment.environment  = dev | staging | prod
+  ai.usecase.name         = <use case identifier>
+  ```
+
+- **Sampling strategy:** A tail-based sampling policy must be configured in the OTel Collector:
+
+  - 100% sampling for error spans and spans with anomalous latency (> 2× baseline P95).
+  - Configurable head-based sampling rate for nominal traffic (default: 10% in production; 100% in
+    staging).
+  - LLM-specific spans (model calls) must always be included in sampled traces, regardless of the
+    parent span's sampling decision.
+
+**`AI-GUI-39C`** - Scale
+
+- **GenAI-specific metrics pipeline:** At scale, the following AI-specific metrics must be exported
+  as OTel metrics and made available in the monitoring backend:
+
+| Metric name                         | Type          | Description                                              |
+| ----------------------------------- | ------------- | -------------------------------------------------------- |
+| `gen_ai.client.token.usage`         | Counter       | Cumulative tokens by type (`input`/`output`) and model   |
+| `gen_ai.client.operation.duration`  | Histogram     | End-to-end model call latency                            |
+| `gen_ai.client.time_to_first_token` | Histogram     | TTFT per model and operation type                        |
+| `gen_ai.server.request.active`      | UpDownCounter | In-flight model requests (for quota pressure monitoring) |
+| `gen_ai.guardrail.violation`        | Counter       | Guardrail triggers by type (input/output, rule name)     |
+| `gen_ai.cache.hit`                  | Counter       | Semantic/exact cache hits vs. misses                     |
+| `gen_ai.agent.step.count`           | Histogram     | Steps per agentic session (loop regression indicator)    |
+
+These metrics must feed the dashboards and alert rules defined in AI-GUI-32B/C.
+
+- **OTel Collector hardening:** At scale, the Collector deployment must implement:
+  - **Memory ballast and queue limits** to prevent OOM under traffic spikes.
+  - **Retry and backpressure exporters** to avoid data loss during backend outages.
+  - **Sensitive data scrubbing processor:** a `transform` processor must redact prompt content and
+    PII from spans before export to shared backends (see AI-GUI-35A Prompt confidentiality).
+  - Collector configuration must be version-controlled, deployed via CI/CD, and reviewed at each
+    infrastructure change.
+- **Observability-as-code:** Dashboards, alert rules, and sampling policies must be defined as code
+  (e.g., Grafana dashboards as JSON/Terraform, Google Cloud Monitoring alert policies via Terraform)
+  and stored in the project repository. Ad-hoc UI-only configuration is prohibited in production;
+  any manually created alert must be codified within one sprint.
+- **Cross-signal correlation:** The observability backend must support correlation across the three
+  OTel signal types for a given session:
+  - A trace ID must be present in both the structured log entry and the metric exemplar, enabling
+    navigation from a latency spike (metric) → root cause span (trace) → full context log in a
+    single click.
+  - The session ID defined in AI-GUI-03B must be propagated as a span attribute (`session.id`) to
+    enable full session reconstruction across all signal types.
 
 ## References
 
